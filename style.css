@@ -428,6 +428,13 @@ li.step { margin: 0 0 12px; }
 .continue .sec-title { margin-top: 16px; }
 .nextup { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
 .nextup a { font-weight: 600; }
+/* where progress is kept, with backup and restore */
+.savenote { max-width: 560px; margin: 18px auto 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.savenote p { margin: 0; }
+.savenote-act { margin-top: 4px !important; }
+.linkbtn { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn:hover { text-decoration-thickness: 2px; }
+.savenote-msg { margin-top: 6px !important; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .follow, .follow.show, .toast, .stepchk, .card a { transition: none; }

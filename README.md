@@ -13,7 +13,8 @@
 - ▶️ **Follow along step by step**: tick off each walkthrough step, see what's next, and jump back to it from the floating progress bar
 - 🎒 **Items to bring** as a checklist, with a copyable list and a bag you can open from anywhere in the guide
 - 🎉 **Finish the last step** and the quest is marked done
-- ✅ **Your progress on the front page**: quests done, the ones you've started ("Pick up where you left off") and what's next in the story. It all stays in your browser
+- ✅ **Your progress on the front page**: quests done, the ones you've started ("Pick up where you left off") and what's next in the story. It all stays in your browser, kept between visits
+- 💾 **Backup and restore**: download your progress as a small file and restore it after clearing your browser, or on another device
 - 🔎 **Search and filters** by type and region
 - 📍 **Interactive maps** of quest locations, on the game's world map
 - 📱 Works on phones, light and dark mode

@@ -595,12 +595,17 @@ ${topbar('')}
     <div class="hero-in">
       <p class="eyebrow">RuneScape: Dragonwilds · ${quests} quests · ${acts.length} activities</p>
       <h1>Every quest guide, in one place</h1>
-      <p class="lede">Where to start, what to bring, every step, with maps and pictures. Tick quests off as you go: your progress stays in this browser.</p>
+      <p class="lede">Where to start, what to bring, every step, with maps and pictures. Tick quests off as you go.</p>
       <div class="search">
         <input type="search" id="q" placeholder="Search quests, places, people…" aria-label="Search the guides" autocomplete="off">
       </div>
       <div class="progress" id="progress" hidden><div class="bar"><span id="bar"></span></div><span id="ptext"></span></div>
       <p class="nextup" id="nextup" hidden></p>
+      <div class="savenote" id="savenote">
+        <p><span aria-hidden="true">💾</span> Your progress is saved in this browser, so it's still here when you come back. Clearing your browsing data erases it, so keep a backup: it also moves your progress to another device.</p>
+        <p class="savenote-act"><button type="button" class="linkbtn" id="backup">Download a backup</button> · <button type="button" class="linkbtn" id="restore">Restore a backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></p>
+        <p class="savenote-msg" id="saveMsg" role="status" hidden></p>
+      </div>
     </div>
   </section>
 

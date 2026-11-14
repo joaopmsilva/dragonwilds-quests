@@ -10,11 +10,24 @@
   const load = (k, fallback) => {
     try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; }
   };
-  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  // Asks the browser to keep this site's storage for good instead of clearing it
+  // when space runs low (Chrome, Edge and Safari decide quietly). Firefox would
+  // ask the user in a popup, so it's left out there; it only clears it when the
+  // disk is nearly full anyway.
+  let kept = false;
+  const keep = () => {
+    if (kept) return;
+    kept = true;
+    const s = navigator.storage;
+    if (!s || !s.persist || !s.persisted || /Firefox\//.test(navigator.userAgent)) return;
+    s.persisted().then(p => p || s.persist()).catch(() => {});
+  };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); keep(); } catch (e) { /* private mode */ } };
   const asArray = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
   let done = new Set(asArray(load(DONE_KEY, [])));
   let prog = load(PROG_KEY, {});
   if (!prog || typeof prog !== 'object' || Array.isArray(prog)) prog = {};
+  if (done.size || Object.keys(prog).length) keep();
   const saveDone = () => store(DONE_KEY, [...done]);
   const saveProg = () => store(PROG_KEY, prog);
   const reload = () => {
@@ -154,8 +167,58 @@
       segs.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.kind === 'all')));
       apply();
     });
-    // Coming back from a guide (also from the back/forward cache).
+    // Coming back from a guide (also from the back/forward cache), or ticks made in another tab.
     window.addEventListener('pageshow', () => { reload(); marks(); apply(); });
+    window.addEventListener('storage', e => { if (e.key === DONE_KEY || e.key === PROG_KEY || e.key === null) { reload(); marks(); apply(); } });
+
+    // ---- backup and restore: a small file, for after clearing site data or for another device ----
+    const saveMsg = document.getElementById('saveMsg');
+    const say = t => { saveMsg.textContent = t; saveMsg.hidden = false; };
+    document.getElementById('backup').addEventListener('click', () => {
+      reload();
+      const data = { app: 'dragonwilds-quests', version: 1, saved: new Date().toISOString(), done: [...done], progress: prog };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+      a.download = 'dragonwilds-quests-progress-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      say('Backup downloaded. "Restore a backup" brings it back, here or in another browser.');
+    });
+    const file = document.getElementById('restoreFile');
+    document.getElementById('restore').addEventListener('click', () => file.click());
+    file.addEventListener('change', () => {
+      const f = file.files[0];
+      file.value = '';
+      if (!f) return;
+      if (f.size > 1e6) { say("That file is too big to be a quest guide backup."); return; }
+      f.text().then(text => {
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) { /* not JSON */ }
+        if (!data || data.app !== 'dragonwilds-quests') { say("That file isn't a quest guide backup."); return; }
+        // Added to what's here, never replacing it: ticks from both are kept.
+        reload();
+        let quests = 0, guides = 0;
+        asArray(data.done).forEach(s => { if (!done.has(s)) { done.add(s); quests++; } });
+        const from = data.progress && typeof data.progress === 'object' && !Array.isArray(data.progress) ? data.progress : {};
+        Object.keys(from).forEach(slug => {
+          const b = from[slug];
+          if (!b || typeof b !== 'object') return;
+          const a = prog[slug] && typeof prog[slug] === 'object' ? prog[slug] : {};
+          const s = new Set(asArray(a.s)), i = new Set(asArray(a.i));
+          const before = s.size + i.size;
+          asArray(b.s).forEach(x => s.add(x));
+          asArray(b.i).forEach(x => i.add(x));
+          if (s.size + i.size === before) return;
+          prog[slug] = { s: [...s], i: [...i], t: Math.max(+a.t || 0, +b.t || 0) || Date.now() };
+          guides++;
+        });
+        saveDone(); saveProg();
+        marks(); apply();
+        say(quests || guides
+          ? 'Restored: ' + quests + (quests === 1 ? ' quest' : ' quests') + ' marked done and ticks in ' + guides + (guides === 1 ? ' guide' : ' guides') + '.'
+          : 'Nothing new in that backup: this browser already has all of it.');
+      }, () => say("Couldn't read that file."));
+    });
     window.addEventListener('keydown', e => {
       if (e.key === '/' && !typing()) { e.preventDefault(); q.focus(); }
     });
