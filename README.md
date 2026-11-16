@@ -37,7 +37,8 @@ The maps use the world-map tiles from the [penguin map](https://github.com/joaop
 
 ## Credits and licence
 
-- Guide text, maps and pictures: the [RuneScape: Dragonwilds Wiki](https://dragonwilds.runescape.wiki/) and its editors, under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). The pages built from them (the guide folders, `index.html` and `img/`) are shared under the same licence.
+- Guide text, maps and pictures: the [RuneScape: Dragonwilds Wiki](https://dragonwilds.runescape.wiki/) and its editors, under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Every guide links to the wiki article it was made from, and to its editors.
+- Icons (`img/icons/`): [Quests journal icon](https://dragonwilds.runescape.wiki/w/File:Quests_journal_icon.png), [Primary quest marker icon](https://dragonwilds.runescape.wiki/w/File:Primary_quest_marker_icon.png), [Secondary quest marker icon](https://dragonwilds.runescape.wiki/w/File:Secondary_quest_marker_icon.png), [Scroll icon](https://dragonwilds.runescape.wiki/w/File:Scroll_icon.png), [Chest Icon](https://dragonwilds.runescape.wiki/w/File:Chest_Icon.png), [Lodestone](https://dragonwilds.runescape.wiki/w/File:Lodestone.png), [Penguin Coin](https://dragonwilds.runescape.wiki/w/File:Penguin_Coin.png), from the wiki, under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). The pages built from them (the guide folders, `index.html` and `img/`) are shared under the same licence.
 - _RuneScape: Dragonwilds_ and its art © Jagex Ltd. This is a fan site, not affiliated with Jagex.
 - The site's own code (`tools/`, `site.js`, `style.css`) is MIT licensed: see [LICENSE](LICENSE).
 - Visits are counted with [GoatCounter](https://www.goatcounter.com/): no cookies, nothing personal.
