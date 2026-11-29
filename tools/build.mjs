@@ -29,10 +29,12 @@ const REFRESH = process.argv.includes('--refresh');
 
 // Activities aren't in the wiki's quest lists, so they're listed here. Dates the wiki
 // doesn't give come from the update notes (Update:Eye on Ashenfall - 1.0.2).
+// `requires`: guides that must be fully done first. Quests get theirs from the wiki's
+// Requirements row; activities have none, so these come from the articles' own text.
 const ACTIVITIES = [
-  { page: 'The Rug Pull', region: 'Umbral Sands', released: '10 November 2026' },
+  { page: 'The Rug Pull', region: 'Umbral Sands', released: '10 November 2026', requires: ['X Marks The Spot', "Black Knight's Fortress"] },
   { page: 'Penguin Hunting', title: 'Penguin Hunting', region: 'Everywhere', released: '10 November 2026', penguins: true },
-  { page: 'X Marks The Spot', region: 'Fellhollow' },
+  { page: 'X Marks The Spot', region: 'Fellhollow', requires: ['Dragon Slayer'] },
   { page: 'Statues of Saradomin' },
   { page: 'Agility Course' },
   { page: 'Spectral Bird', title: 'Spectral Birds' },
@@ -131,14 +133,18 @@ const regionsOf = s => s.split('/').map(r => r.trim()).filter(Boolean);
 
 async function guideList() {
   const guides = [];
-  const primary = wikiTable(await wikitext('List of primary quests'));
+  // One page with both tables: primary quests first, then secondary.
+  const [primaryTable, secondaryTable] = (await wikitext('List of quests')).split('{|').slice(1).map(t => '{|' + t);
+  const primary = primaryTable ? wikiTable(primaryTable) : [];
   primary.forEach((r, i) => guides.push({
     page: linkTarget(r.Quests), title: unlink(r.Quests), kind: 'primary', order: i,
     regions: regionsOf(unlink(r['Region/area'])),
     saga: /tutorial/i.test(r['Saga/Type']) ? 'Tutorial' : unlink(r['Saga/Type']).replace(/'s$/, "'s Saga"),
     released: isoDate(r['Release Date']),
   }));
-  const secondary = wikiTable(await wikitext('List of secondary quests'));
+  const secondary = secondaryTable ? wikiTable(secondaryTable) : [];
+  // The wiki moved its lists before; stop here rather than delete every guide.
+  if (!primary.length || !secondary.length) throw new Error(`The wiki's List of quests gave ${primary.length} primary and ${secondary.length} secondary quests: has the page changed?`);
   secondary.forEach((r, i) => guides.push({
     page: linkTarget(r.Quests), title: unlink(r.Quests), kind: 'secondary', order: i,
     regions: regionsOf(unlink(r['Region/Area'])), released: isoDate(r.Date),
@@ -146,6 +152,7 @@ async function guideList() {
   ACTIVITIES.forEach((a, i) => guides.push({
     page: a.page, title: a.title || a.page, kind: 'activity', order: i,
     regions: a.region ? [a.region] : [], released: isoDate(a.released), penguins: a.penguins,
+    requiresTitles: a.requires,
   }));
   for (const g of guides) {
     g.slug = slugify(g.title);
@@ -331,6 +338,22 @@ async function buildGuide(g, byTitle, redirects) {
     const keep = ['wl', 'zoom', 'vid'].filter(c => $a.hasClass(c));
     if (keep.length) $a.attr('class', keep.join(' ')); else $a.removeAttr('class');
   });
+
+  // Guides this one needs fully done first: the ones the Requirements row links to, except
+  // where it's enough to be partway through ("Partial completion of", "(Starting)").
+  const requires = new Set();
+  $('.qd-row').each((_, row) => {
+    if (!/^requirements$/i.test(text($(row).children('.qd-k').text()))) return;
+    const v = $(row).children('.qd-v');
+    // Each list line, and the text around the list.
+    const lines = [v.clone().find('ul, ol').remove().end(), ...v.find('li').toArray().map(li => $(li))];
+    for (const line of lines) {
+      // Read without the links' own words: "Getting Started" is a quest, not "started".
+      if (/partial|starting|started/i.test(line.clone().find('a').remove().end().text())) continue;
+      line.find('a[href^="../"]').each((__, a) => { requires.add($(a).attr('href').split('/')[1]); });
+    }
+  });
+  g.requires = [...requires];
 
   // Maps (after the links, so the pop-ups link the same way).
   const maps = [];
@@ -677,7 +700,7 @@ ${footer('')}
 `;
 }
 
-function guidePage(g, prev, next) {
+function guidePage(g, prev, next, requiresJson) {
   const url = `${SITE}${g.slug}/`;
   const kindLabel = g.kind === 'primary' ? (g.saga === 'Tutorial' ? 'Main story · Tutorial' : `Main story${g.saga ? ' · ' + g.saga : ''}`) : KIND[g.kind];
   const desc = `${g.title} ${g.kind === 'activity' ? 'guide' : 'quest guide'} for RuneScape: Dragonwilds. ${g.summary}`.slice(0, 300);
@@ -733,6 +756,7 @@ ${topbar('../')}
 </main>
 <div class="lightbox" id="lightbox" hidden><img alt=""><button type="button" aria-label="Close">×</button></div>
 ${footer('../')}
+<script type="application/json" id="requires">${requiresJson}</script>
 ${g.hasMap ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>\n' : ''}<script src="../site.js"></script>
 </body>
 </html>
@@ -769,6 +793,17 @@ for (const g of guides) {
   console.log(`${g.html.length} chars${g.hasMap ? ', map' : ''}${g.stub ? ', stub' : ''}`);
 }
 
+// The activities' hand-listed requirements, by title.
+for (const g of guides) {
+  for (const t of g.requiresTitles || []) {
+    const r = byTitle.get(t.toLowerCase());
+    if (r) g.requires.push(r.slug); else console.warn(`${g.title}: requires "${t}", which isn't a guide here`);
+  }
+}
+// Every guide's title and what it needs, for marking those done along with it.
+const requiresJson = JSON.stringify(Object.fromEntries(guides.map(g => [g.slug, g.requires.length ? { t: g.title, r: g.requires } : { t: g.title }])))
+  .replace(/</g, '\\u003c');
+
 const latest = guides.map(g => g.updated?.date || g.released).filter(Boolean).sort().pop();
 // Folders from an earlier build whose guide is gone.
 const slugs = new Set(guides.map(g => g.slug));
@@ -779,7 +814,7 @@ for (const kind of ['primary', 'secondary', 'activity']) {
   const list = guides.filter(g => g.kind === kind).sort((a, b) => a.order - b.order);
   list.forEach((g, i) => {
     mkdirSync(path.join(ROOT, g.slug), { recursive: true });
-    writeFileSync(path.join(ROOT, g.slug, 'index.html'), guidePage(g, list[i - 1], list[i + 1]));
+    writeFileSync(path.join(ROOT, g.slug, 'index.html'), guidePage(g, list[i - 1], list[i + 1], requiresJson));
     writeFileSync(path.join(ROOT, g.slug, '.guide'), g.page + '\n');
   });
 }
@@ -793,7 +828,7 @@ ${guides.map(g => `<url><loc>${SITE}${g.slug}/</loc></url>`).join('\n')}
 writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync(path.join(ROOT, 'guides.json'), JSON.stringify(guides.map(g => ({
   slug: g.slug, title: g.title, kind: g.kind, regions: g.regions, saga: g.saga || null, released: g.released || null,
-  updated: g.updated || null, wiki: g.wikiTitle, revid: g.revid, stub: !!g.stub,
+  updated: g.updated || null, wiki: g.wikiTitle, revid: g.revid, stub: !!g.stub, requires: g.requires,
 })), null, 1) + '\n');
 
 // Pictures no page uses any more.

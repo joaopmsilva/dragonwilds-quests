@@ -249,9 +249,35 @@
       doneBtn.setAttribute('aria-pressed', String(d));
       doneBtn.querySelector('.lbl').textContent = d ? 'Done' : 'Mark as done';
     };
-    doneBtn.addEventListener('click', () => {
-      if (done.has(slug)) done.delete(slug); else { done.add(slug); burst(doneBtn); }
+    // What each guide needs fully done first (from the wiki's Requirements), with titles.
+    let graph = {};
+    try { graph = JSON.parse(document.getElementById('requires').textContent) || {}; } catch (e) { /* older page */ }
+    // Everything this guide needs, and what those need in turn, earliest first.
+    const needed = () => {
+      const out = [], seen = new Set([slug]);
+      const walk = s => ((graph[s] || {}).r || []).forEach(x => { if (!seen.has(x)) { seen.add(x); walk(x); out.push(x); } });
+      walk(slug);
+      return out;
+    };
+    const names = list => {
+      const t = list.map(s => (graph[s] || {}).t || s);
+      return t.length < 2 ? t.join('') : t.slice(0, -1).join(', ') + ' and ' + t[t.length - 1];
+    };
+    // Marks this guide done along with the ones it needs that weren't yet, and returns those.
+    const markDone = () => {
+      const also = needed().filter(s => !done.has(s));
+      done.add(slug);
+      also.forEach(s => done.add(s));
       saveDone(); paintDone();
+      return also;
+    };
+    const unmark = list => { list.forEach(s => done.delete(s)); saveDone(); paintDone(); };
+    const alsoMsg = also => 'Also marked ' + names(also) + ' done, as this one needs ' + (also.length === 1 ? 'it' : 'them') + '.';
+    doneBtn.addEventListener('click', () => {
+      if (done.has(slug)) { unmark([slug]); return; }
+      burst(doneBtn);
+      const also = markDone();
+      if (also.length) toast(alsoMsg(also), 'Undo', () => unmark(also));
     });
     paintDone();
 
@@ -350,8 +376,8 @@
     function finished(from) {
       burst(from);
       if (!done.has(slug)) {
-        done.add(slug); saveDone(); paintDone();
-        toast('Quest complete! Marked as done.', 'Undo', () => { done.delete(slug); saveDone(); paintDone(); });
+        const also = markDone();
+        toast('Quest complete! Marked as done.' + (also.length ? ' ' + alsoMsg(also) : ''), 'Undo', () => unmark([slug, ...also]));
       } else toast('Every step done. Nice work!');
     }
     function goNext() {

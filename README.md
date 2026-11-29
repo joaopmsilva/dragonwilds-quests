@@ -13,6 +13,7 @@
 - ▶️ **Follow along step by step**: tick off each walkthrough step, see what's next, and jump back to it from the floating progress bar
 - 🎒 **Items to bring** as a checklist, with a copyable list and a bag you can open from anywhere in the guide
 - 🎉 **Finish the last step** and the quest is marked done
+- 🔗 **Marking a quest done marks the quests it needs too**: done Withering Heights means Dragon Slayer and First Steps are done, and The Rug Pull brings X Marks The Spot with it. It follows each guide's requirements on the wiki, and skips the ones you only need to have started
 - ✅ **Your progress on the front page**: quests done, the ones you've started ("Pick up where you left off") and what's next in the story. It all stays in your browser, kept between visits
 - 💾 **Backup and restore**: download your progress as a small file and restore it after clearing your browser, or on another device
 - 🔎 **Search and filters** by type and region
@@ -31,7 +32,7 @@ npm run build               # uses the pages cached in .cache/
 npm run build -- --refresh  # fetches every page again, after a game update
 ```
 
-`tools/build.mjs` reads the wiki's lists of primary and secondary quests, so new quests are picked up on their own. Activities are listed at the top of the script, along with the release dates the wiki doesn't give. It fetches each article through the wiki's API, removes the wiki's navigation and notices, turns the wiki's maps into Leaflet maps and saves every picture as WebP in `img/`.
+`tools/build.mjs` reads the wiki's [List of quests](https://dragonwilds.runescape.wiki/w/List_of_quests), so new quests are picked up on their own. Activities are listed at the top of the script, along with the release dates and requirements the wiki doesn't give. It fetches each article through the wiki's API, removes the wiki's navigation and notices, turns the wiki's maps into Leaflet maps and saves every picture as WebP in `img/`.
 
 The maps use the world-map tiles from the [penguin map](https://github.com/joaopmsilva/dragonwilds-penguins).
 

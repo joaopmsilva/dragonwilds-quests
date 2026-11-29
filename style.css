@@ -414,7 +414,7 @@ li.step { margin: 0 0 12px; }
 }
 
 /* toast and confetti */
-.toast { position: fixed; left: 50%; bottom: 84px; z-index: 70; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; border-radius: 12px; background: #1f1a14; color: #fff; font-weight: 500; box-shadow: 0 12px 34px rgba(0, 0, 0, .35); transform: translate(-50%, 20px); opacity: 0; visibility: hidden; transition: all .25s; max-width: calc(100vw - 24px); }
+.toast { position: fixed; left: 50%; bottom: 84px; z-index: 70; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; border-radius: 12px; background: #1f1a14; color: #fff; font-weight: 500; box-shadow: 0 12px 34px rgba(0, 0, 0, .35); transform: translate(-50%, 20px); opacity: 0; visibility: hidden; transition: all .25s; width: max-content; max-width: min(560px, calc(100vw - 24px)); }
 .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 .toast button { border: 1px solid rgba(255, 255, 255, .3); background: transparent; color: #ffd27a; border-radius: 8px; padding: 4px 12px; font-weight: 600; cursor: pointer; }
 .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2000; }

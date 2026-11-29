@@ -11,7 +11,8 @@
   "updated": null,
   "wiki": "First Steps",
   "revid": 68924,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "getting-started",
@@ -25,7 +26,10 @@
   "updated": null,
   "wiki": "Getting Started",
   "revid": 74852,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "first-steps"
+  ]
  },
  {
   "slug": "ratcatcher",
@@ -39,7 +43,10 @@
   "updated": null,
   "wiki": "Ratcatcher",
   "revid": 74851,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "getting-started"
+  ]
  },
  {
   "slug": "rune-mysteries",
@@ -53,7 +60,10 @@
   "updated": null,
   "wiki": "Rune Mysteries",
   "revid": 74850,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "ratcatcher"
+  ]
  },
  {
   "slug": "dragon-slayer",
@@ -68,7 +78,10 @@
   "updated": null,
   "wiki": "Dragon Slayer",
   "revid": 74853,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "first-steps"
+  ]
  },
  {
   "slug": "withering-heights",
@@ -82,7 +95,10 @@
   "updated": null,
   "wiki": "Withering Heights",
   "revid": 76396,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "dragon-slayer"
+  ]
  },
  {
   "slug": "black-knights-fortress",
@@ -95,8 +111,11 @@
   "released": "2026-03-31",
   "updated": null,
   "wiki": "Black Knight's Fortress",
-  "revid": 77930,
-  "stub": false
+  "revid": 80192,
+  "stub": false,
+  "requires": [
+   "withering-heights"
+  ]
  },
  {
   "slug": "icthlarins-little-helper",
@@ -109,8 +128,11 @@
   "released": "2026-06-23",
   "updated": null,
   "wiki": "Icthlarin's Little Helper",
-  "revid": 78917,
-  "stub": false
+  "revid": 79944,
+  "stub": false,
+  "requires": [
+   "black-knights-fortress"
+  ]
  },
  {
   "slug": "regicide",
@@ -124,7 +146,10 @@
   "updated": null,
   "wiki": "Regicide",
   "revid": 74849,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "icthlarins-little-helper"
+  ]
  },
  {
   "slug": "restless-ghosts",
@@ -138,7 +163,10 @@
   "updated": null,
   "wiki": "Restless Ghosts",
   "revid": 74353,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "first-steps"
+  ]
  },
  {
   "slug": "goblin-diplomacy",
@@ -152,7 +180,10 @@
   "updated": null,
   "wiki": "Goblin Diplomacy",
   "revid": 74802,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "rune-mysteries"
+  ]
  },
  {
   "slug": "highlighting-the-problem",
@@ -166,7 +197,10 @@
   "updated": null,
   "wiki": "Highlighting the Problem",
   "revid": 74807,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "first-steps"
+  ]
  },
  {
   "slug": "growing-pains",
@@ -180,7 +214,8 @@
   "updated": null,
   "wiki": "Growing Pains",
   "revid": 78072,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "shrimp-catcher",
@@ -193,8 +228,9 @@
   "released": "2026-04-21",
   "updated": null,
   "wiki": "Shrimp Catcher",
-  "revid": 75939,
-  "stub": false
+  "revid": 79348,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "granite-mauled",
@@ -208,7 +244,10 @@
   "updated": null,
   "wiki": "Granite Mauled",
   "revid": 75780,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "first-steps"
+  ]
  },
  {
   "slug": "heartstrings",
@@ -222,7 +261,10 @@
   "updated": null,
   "wiki": "Heartstrings",
   "revid": 78835,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "getting-started"
+  ]
  },
  {
   "slug": "dog-days",
@@ -236,7 +278,8 @@
   "updated": null,
   "wiki": "Dog Days",
   "revid": 78137,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "cooks-assistant",
@@ -250,7 +293,8 @@
   "updated": null,
   "wiki": "Cook's Assistant",
   "revid": 76465,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "animal-magnetism",
@@ -263,8 +307,9 @@
   "released": "2026-04-21",
   "updated": null,
   "wiki": "Animal Magnetism",
-  "revid": 76019,
-  "stub": false
+  "revid": 79858,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "a-room-with-a-garou",
@@ -278,7 +323,8 @@
   "updated": null,
   "wiki": "A Room With A Garou",
   "revid": 74816,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "a-melody-remembered",
@@ -292,7 +338,10 @@
   "updated": null,
   "wiki": "A Melody Remembered",
   "revid": 76469,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "dragon-slayer"
+  ]
  },
  {
   "slug": "the-great-body-robbery",
@@ -306,7 +355,8 @@
   "updated": null,
   "wiki": "The Great Body Robbery",
   "revid": 77878,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "even-more-restless-ghosts",
@@ -319,8 +369,9 @@
   "released": "2025-12-15",
   "updated": null,
   "wiki": "Even More Restless Ghosts",
-  "revid": 78735,
-  "stub": false
+  "revid": 79286,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "the-wild-hunt",
@@ -334,7 +385,8 @@
   "updated": null,
   "wiki": "The Wild Hunt",
   "revid": 76644,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "seeking-salvation",
@@ -348,7 +400,8 @@
   "updated": null,
   "wiki": "Seeking Salvation",
   "revid": 76932,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "dorics-quest",
@@ -362,7 +415,10 @@
   "updated": null,
   "wiki": "Doric's Quest",
   "revid": 76030,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "seeking-salvation"
+  ]
  },
  {
   "slug": "things-that-go-boom-in-the-night",
@@ -376,7 +432,10 @@
   "updated": null,
   "wiki": "Things That Go Boom In The Night",
   "revid": 76031,
-  "stub": false
+  "stub": false,
+  "requires": [
+   "the-wild-hunt"
+  ]
  },
  {
   "slug": "letters-for-the-dead",
@@ -392,8 +451,9 @@
    "note": "New letter routes in Dowdun Reach and Umbral Sands"
   },
   "wiki": "Letters for the Dead",
-  "revid": 78784,
-  "stub": false
+  "revid": 79587,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "what-remains-is-written",
@@ -407,7 +467,8 @@
   "updated": null,
   "wiki": "What Remains is Written",
   "revid": 76836,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "mirror-mirror",
@@ -421,7 +482,8 @@
   "updated": null,
   "wiki": "Mirror Mirror",
   "revid": 76037,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "biohazard",
@@ -435,7 +497,8 @@
   "updated": null,
   "wiki": "Biohazard",
   "revid": 77811,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "wanted",
@@ -449,7 +512,8 @@
   "updated": null,
   "wiki": "Wanted!",
   "revid": 74827,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "whats-theirs-is-mine",
@@ -462,8 +526,9 @@
   "released": "2026-03-31",
   "updated": null,
   "wiki": "What's Theirs is Mine!",
-  "revid": 76808,
-  "stub": false
+  "revid": 79218,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "contact",
@@ -477,7 +542,8 @@
   "updated": null,
   "wiki": "Contact!",
   "revid": 77541,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "brink-of-extinction",
@@ -491,7 +557,8 @@
   "updated": null,
   "wiki": "Brink of Extinction",
   "revid": 77845,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "mapping-the-sands-i",
@@ -505,7 +572,8 @@
   "updated": null,
   "wiki": "Mapping The Sands I",
   "revid": 74832,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "mapping-the-sands-ii",
@@ -519,7 +587,10 @@
   "updated": null,
   "wiki": "Mapping The Sands II",
   "revid": 76840,
-  "stub": true
+  "stub": true,
+  "requires": [
+   "mapping-the-sands-i"
+  ]
  },
  {
   "slug": "a-reel-downer",
@@ -532,8 +603,9 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "A Reel Downer",
-  "revid": 78959,
-  "stub": true
+  "revid": 79682,
+  "stub": true,
+  "requires": []
  },
  {
   "slug": "the-rug-pull",
@@ -546,8 +618,12 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "The Rug Pull",
-  "revid": 78782,
-  "stub": true
+  "revid": 79120,
+  "stub": true,
+  "requires": [
+   "x-marks-the-spot",
+   "black-knights-fortress"
+  ]
  },
  {
   "slug": "penguin-hunting",
@@ -560,8 +636,9 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "Penguin Hunting",
-  "revid": 78908,
-  "stub": false
+  "revid": 80187,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "x-marks-the-spot",
@@ -573,9 +650,12 @@
   "saga": null,
   "released": null,
   "updated": null,
-  "wiki": "X Marks The Spot",
-  "revid": 78783,
-  "stub": true
+  "wiki": "X marks the Spot",
+  "revid": 78998,
+  "stub": true,
+  "requires": [
+   "dragon-slayer"
+  ]
  },
  {
   "slug": "statues-of-saradomin",
@@ -586,8 +666,9 @@
   "released": "2026-05-19",
   "updated": null,
   "wiki": "Statues of Saradomin",
-  "revid": 69982,
-  "stub": false
+  "revid": 80173,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "agility-course",
@@ -599,7 +680,8 @@
   "updated": null,
   "wiki": "Agility Course",
   "revid": 68750,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "spectral-birds",
@@ -611,7 +693,8 @@
   "updated": null,
   "wiki": "Spectral Bird",
   "revid": 66005,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "scarecrow-scavenging",
@@ -623,7 +706,8 @@
   "updated": null,
   "wiki": "Scarecrow Scavenging",
   "revid": 75709,
-  "stub": false
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "fight-cave",
@@ -634,8 +718,9 @@
   "released": null,
   "updated": null,
   "wiki": "Fight Cave",
-  "revid": 75982,
-  "stub": false
+  "revid": 79754,
+  "stub": false,
+  "requires": []
  },
  {
   "slug": "nightmare-crucible",
@@ -647,6 +732,7 @@
   "updated": null,
   "wiki": "Nightmare Crucible",
   "revid": 76572,
-  "stub": true
+  "stub": true,
+  "requires": []
  }
 ]
