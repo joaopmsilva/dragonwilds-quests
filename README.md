@@ -34,6 +34,8 @@ npm run build -- --refresh  # fetches every page again, after a game update
 
 `tools/build.mjs` reads the wiki's [List of quests](https://dragonwilds.runescape.wiki/w/List_of_quests), so new quests are picked up on their own. Activities are listed at the top of the script, along with the release dates and requirements the wiki doesn't give. It fetches each article through the wiki's API, removes the wiki's navigation and notices, turns the wiki's maps into Leaflet maps and saves every picture as WebP in `img/`.
 
+It also rebuilds on its own: every hour, [a GitHub Action](.github/workflows/update.yml) runs `tools/check.mjs`, which asks the wiki in one request whether the quest list or any guide has changed since the last build (`revisions.json`). If one has, it rebuilds and pushes. A new quest joins the site once the wiki has an article for it. New activities still need adding to the list at the top of `tools/build.mjs`.
+
 The maps use the world-map tiles from the [penguin map](https://github.com/joaopmsilva/dragonwilds-penguins).
 
 ## Credits and licence

@@ -78,13 +78,17 @@ async function cached(name, fn) {
   await sleep(300);
   return data;
 }
-const wikitext = page => cached(`lists/${encodeURIComponent(page)}.json`, async () =>
-  (await get(`${API}?action=parse&format=json&formatversion=2&prop=wikitext&page=${encodeURIComponent(page)}`)).parse.wikitext);
+// A page's source, title and revision (following a redirect, in case the page moves again).
+const wikitext = page => cached(`source/${encodeURIComponent(page)}.json`, async () =>
+  (await get(`${API}?action=parse&format=json&formatversion=2&redirects=1&prop=wikitext|revid&page=${encodeURIComponent(page)}`)).parse);
 const parsePage = page => cached(`pages/${encodeURIComponent(page)}.json`, async () => {
   const j = await get(`${API}?action=parse&format=json&formatversion=2&redirects=1&disableeditsection=1&disablelimitreport=1&prop=text|displaytitle|revid&page=${encodeURIComponent(page)}`);
-  if (j.error) throw new Error(`${page}: ${j.error.info}`);
+  if (j.error) throw Object.assign(new Error(`${page}: ${j.error.info}`), { code: j.error.code });
   return j.parse;
 });
+// The revision of every page the site was built from, so tools/check.mjs can tell when
+// the wiki has something new.
+const revisions = {};
 
 // ---------- the quest lists ----------
 const unlink = s => s.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '').trim();
@@ -134,7 +138,9 @@ const regionsOf = s => s.split('/').map(r => r.trim()).filter(Boolean);
 async function guideList() {
   const guides = [];
   // One page with both tables: primary quests first, then secondary.
-  const [primaryTable, secondaryTable] = (await wikitext('List of quests')).split('{|').slice(1).map(t => '{|' + t);
+  const list = await wikitext('List of quests');
+  revisions[list.title] = list.revid;
+  const [primaryTable, secondaryTable] = list.wikitext.split('{|').slice(1).map(t => '{|' + t);
   const primary = primaryTable ? wikiTable(primaryTable) : [];
   primary.forEach((r, i) => guides.push({
     page: linkTarget(r.Quests), title: unlink(r.Quests), kind: 'primary', order: i,
@@ -154,6 +160,11 @@ async function guideList() {
     regions: a.region ? [a.region] : [], released: isoDate(a.released), penguins: a.penguins,
     requiresTitles: a.requires,
   }));
+  // A new quest can be listed before anyone links it to an article.
+  for (const g of guides.filter(g => !g.page)) {
+    console.warn(`${g.title}: not linked to an article on the list yet, left out for now`);
+    guides.splice(guides.indexOf(g), 1);
+  }
   for (const g of guides) {
     g.slug = slugify(g.title);
     if (UPDATED[g.title]) g.updated = { date: isoDate(UPDATED[g.title].date), note: UPDATED[g.title].note };
@@ -605,7 +616,9 @@ function card(g) {
 function indexPage(guides, latest) {
   const by = k => guides.filter(g => g.kind === k).sort((a, b) => a.order - b.order);
   const primary = by('primary'), secondary = by('secondary'), acts = by('activity');
-  const regionsSecondary = REGION_ORDER.filter(r => secondary.some(g => g.regions.includes(r)));
+  // Regions in map order, then any new ones (an update's new area) after them.
+  const regionOrder = [...new Set([...REGION_ORDER, ...guides.flatMap(g => g.regions)])];
+  const regionsSecondary = regionOrder.filter(r => secondary.some(g => g.regions.includes(r)));
   const latestGuides = guides.filter(g => g.released === latest || g.updated?.date === latest);
   const quests = primary.length + secondary.length;
   const desc = `Step-by-step guides for all ${quests} quests in RuneScape: Dragonwilds, plus ${acts.length} activities: where to start, what to bring, maps, pictures and rewards. Tick off what you've done.`;
@@ -654,7 +667,7 @@ ${topbar('')}
         <button type="button" data-kind="secondary" aria-pressed="false">Side quests</button>
         <button type="button" data-kind="activity" aria-pressed="false">Activities</button>
       </div>
-      <select id="region" aria-label="Region"><option value="">Every region</option>${REGION_ORDER.filter(r => guides.some(g => g.regions.includes(r))).map(r => `<option>${esc(r)}</option>`).join('')}</select>
+      <select id="region" aria-label="Region"><option value="">Every region</option>${regionOrder.filter(r => guides.some(g => g.regions.includes(r))).map(r => `<option>${esc(r)}</option>`).join('')}</select>
       <label class="toggle"><input type="checkbox" id="hideDone"> Hide done</label>
       <span class="count" id="count"></span>
     </div>
@@ -766,9 +779,17 @@ ${g.hasMap ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/
 // ---------- build ----------
 mkdirSync(imgDir, { recursive: true });
 const guides = await guideList();
+// A new quest can be on the list before its article is written: it joins the site once it is.
+for (const g of [...guides]) {
+  try { await parsePage(g.page); } catch (err) {
+    if (err.code !== 'missingtitle') throw err;
+    console.warn(`${g.title}: no article on the wiki yet, left out for now`);
+    guides.splice(guides.indexOf(g), 1);
+  }
+}
 const byTitle = new Map();
 for (const g of guides) { byTitle.set(g.page.toLowerCase(), g); byTitle.set(g.title.toLowerCase(), g); }
-for (const g of guides) { const p = await parsePage(g.page); byTitle.set(p.title.toLowerCase(), g); }
+for (const g of guides) { const p = await parsePage(g.page); byTitle.set(p.title.toLowerCase(), g); revisions[p.title] = p.revid; }
 
 // Wiki links that go through a redirect, so links to guides we have stay on this site.
 const redirectTitles = new Set();
@@ -830,6 +851,7 @@ writeFileSync(path.join(ROOT, 'guides.json'), JSON.stringify(guides.map(g => ({
   slug: g.slug, title: g.title, kind: g.kind, regions: g.regions, saga: g.saga || null, released: g.released || null,
   updated: g.updated || null, wiki: g.wikiTitle, revid: g.revid, stub: !!g.stub, requires: g.requires,
 })), null, 1) + '\n');
+writeFileSync(path.join(ROOT, 'revisions.json'), JSON.stringify(revisions, null, 1) + '\n');
 
 // Pictures no page uses any more.
 let removed = 0;
