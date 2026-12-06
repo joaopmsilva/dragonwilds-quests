@@ -111,7 +111,7 @@
   "released": "2026-03-31",
   "updated": null,
   "wiki": "Black Knight's Fortress",
-  "revid": 80192,
+  "revid": 81701,
   "stub": false,
   "requires": [
    "withering-heights"
@@ -451,7 +451,7 @@
    "note": "New letter routes in Dowdun Reach and Umbral Sands"
   },
   "wiki": "Letters for the Dead",
-  "revid": 79587,
+  "revid": 81681,
   "stub": false,
   "requires": []
  },
@@ -618,7 +618,7 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "The Rug Pull",
-  "revid": 79120,
+  "revid": 81696,
   "stub": true,
   "requires": [
    "x-marks-the-spot",
