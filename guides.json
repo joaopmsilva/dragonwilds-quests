@@ -233,6 +233,21 @@
   "requires": []
  },
  {
+  "slug": "know-it-in-your-bones",
+  "title": "Know It In Your Bones",
+  "kind": "secondary",
+  "regions": [
+   "Brynmoor"
+  ],
+  "saga": null,
+  "released": "2026-12-08",
+  "updated": null,
+  "wiki": "Know It In Your Bones",
+  "revid": 82211,
+  "stub": false,
+  "requires": []
+ },
+ {
   "slug": "granite-mauled",
   "title": "Granite Mauled",
   "kind": "secondary",
@@ -606,6 +621,26 @@
   "revid": 81432,
   "stub": true,
   "requires": []
+ },
+ {
+  "slug": "roving-elves",
+  "title": "Roving Elves",
+  "kind": "secondary",
+  "regions": [
+   "Disgleiried"
+  ],
+  "saga": null,
+  "released": "2026-12-08",
+  "updated": null,
+  "wiki": "Roving Elves",
+  "revid": 82213,
+  "stub": true,
+  "requires": [
+   "dragon-slayer",
+   "withering-heights",
+   "black-knights-fortress",
+   "icthlarins-little-helper"
+  ]
  },
  {
   "slug": "the-rug-pull",
