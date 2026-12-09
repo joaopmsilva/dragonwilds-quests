@@ -10,7 +10,7 @@
   "released": "2025-03-21",
   "updated": null,
   "wiki": "First Steps",
-  "revid": 81928,
+  "revid": 82541,
   "stub": false,
   "requires": []
  },
@@ -25,7 +25,7 @@
   "released": "2025-03-21",
   "updated": null,
   "wiki": "Getting Started",
-  "revid": 74852,
+  "revid": 82542,
   "stub": false,
   "requires": [
    "first-steps"
@@ -42,7 +42,7 @@
   "released": "2025-03-21",
   "updated": null,
   "wiki": "Ratcatcher",
-  "revid": 74851,
+  "revid": 82543,
   "stub": false,
   "requires": [
    "getting-started"
@@ -59,7 +59,7 @@
   "released": "2025-03-21",
   "updated": null,
   "wiki": "Rune Mysteries",
-  "revid": 74850,
+  "revid": 82544,
   "stub": false,
   "requires": [
    "ratcatcher"
@@ -77,7 +77,7 @@
   "released": "2025-04-15",
   "updated": null,
   "wiki": "Dragon Slayer",
-  "revid": 74853,
+  "revid": 82545,
   "stub": false,
   "requires": [
    "first-steps"
@@ -94,15 +94,15 @@
   "released": "2025-12-15",
   "updated": null,
   "wiki": "Withering Heights",
-  "revid": 81648,
+  "revid": 82546,
   "stub": false,
   "requires": [
    "dragon-slayer"
   ]
  },
  {
-  "slug": "black-knights-fortress",
-  "title": "Black Knight's Fortress",
+  "slug": "black-knight-fortress",
+  "title": "Black Knight Fortress",
   "kind": "primary",
   "regions": [
    "Dowdun Reach"
@@ -110,12 +110,10 @@
   "saga": "Kuldra's Saga",
   "released": "2026-03-31",
   "updated": null,
-  "wiki": "Black Knight's Fortress",
-  "revid": 81747,
+  "wiki": "Black Knight Fortress",
+  "revid": 82547,
   "stub": false,
-  "requires": [
-   "withering-heights"
-  ]
+  "requires": []
  },
  {
   "slug": "icthlarins-little-helper",
@@ -128,10 +126,10 @@
   "released": "2026-06-23",
   "updated": null,
   "wiki": "Icthlarin's Little Helper",
-  "revid": 81525,
+  "revid": 82548,
   "stub": false,
   "requires": [
-   "black-knights-fortress"
+   "black-knight-fortress"
   ]
  },
  {
@@ -145,7 +143,7 @@
   "released": "2026-09-15",
   "updated": null,
   "wiki": "Regicide",
-  "revid": 74849,
+  "revid": 82550,
   "stub": false,
   "requires": [
    "icthlarins-little-helper"
@@ -243,7 +241,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Know It In Your Bones",
-  "revid": 82211,
+  "revid": 82533,
   "stub": false,
   "requires": []
  },
@@ -275,7 +273,7 @@
   "released": "2025-04-15",
   "updated": null,
   "wiki": "Heartstrings",
-  "revid": 78835,
+  "revid": 82370,
   "stub": false,
   "requires": [
    "getting-started"
@@ -501,6 +499,21 @@
   "requires": []
  },
  {
+  "slug": "restoring-balance",
+  "title": "Restoring Balance",
+  "kind": "secondary",
+  "regions": [
+   "Fellhollow"
+  ],
+  "saga": null,
+  "released": "2026-12-08",
+  "updated": null,
+  "wiki": "Restoring Balance",
+  "revid": 82318,
+  "stub": false,
+  "requires": []
+ },
+ {
   "slug": "biohazard",
   "title": "Biohazard",
   "kind": "secondary",
@@ -542,6 +555,21 @@
   "updated": null,
   "wiki": "What's Theirs is Mine!",
   "revid": 80457,
+  "stub": false,
+  "requires": []
+ },
+ {
+  "slug": "true-deveotee",
+  "title": "True Deveotee",
+  "kind": "secondary",
+  "regions": [
+   "Dowdun Reach"
+  ],
+  "saga": null,
+  "released": "2026-12-08",
+  "updated": null,
+  "wiki": "True Deveotee",
+  "revid": 82534,
   "stub": false,
   "requires": []
  },
@@ -633,13 +661,14 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Roving Elves",
-  "revid": 82213,
-  "stub": true,
+  "revid": 82560,
+  "stub": false,
   "requires": [
    "dragon-slayer",
    "withering-heights",
-   "black-knights-fortress",
-   "icthlarins-little-helper"
+   "black-knight-fortress",
+   "icthlarins-little-helper",
+   "heartstrings"
   ]
  },
  {
@@ -656,8 +685,7 @@
   "revid": 81696,
   "stub": true,
   "requires": [
-   "x-marks-the-spot",
-   "black-knights-fortress"
+   "x-marks-the-spot"
   ]
  },
  {
