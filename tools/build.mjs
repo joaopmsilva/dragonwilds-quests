@@ -242,6 +242,19 @@ async function buildGuide(g, byTitle, redirects) {
   const $ = cheerio.load(parsed.text, null, false);
   const root = $('.mw-parser-output').length ? $('.mw-parser-output').first() : $.root();
 
+  // A quest the wiki hasn't written up yet: notes read from the game's files
+  // (tools/from-game/<slug>.html, in the wiki's own markup) stand in for the missing
+  // sections until the wiki article has a walkthrough of its own.
+  const notes = path.join(ROOT, 'tools', 'from-game', slugify(parsed.title) + '.html');
+  g.fromGame = false;
+  if (existsSync(notes)) {
+    if ($('#Walkthrough').length) console.warn(`${g.title}: the wiki has a walkthrough now, so ${path.relative(ROOT, notes)} is no longer used and can go`);
+    else {
+      root.append(readFileSync(notes, 'utf8').replace(/<!--[\s\S]*?-->/g, ''));
+      g.fromGame = true;
+    }
+  }
+
   // Facts from the infobox, then the infobox goes.
   const info = {};
   $('.infobox .infobox-row-container').each((_, e) => { info[text($(e).find('.infobox-row-label').text())] = text($(e).find('.infobox-row-value').text()); });
@@ -779,13 +792,13 @@ ${topbar('../')}
     <article class="content${toc ? '' : ' wide'}">
       ${g.updated ? `<p class="notice upd"><b>Updated ${niceDate(g.updated.date)}:</b> ${esc(g.updated.note)}.</p>` : ''}
       ${g.penguins ? `<a class="cta" href="${PENGUINS}"><img class="cta-ico" src="../img/icons/penguin-coin.png" alt="" width="48" height="48" aria-hidden="true"><span><b>Open the penguin map</b> All 223 spots, filters and a found-it checklist</span><span aria-hidden="true">→</span></a>` : ''}
-      ${g.stub ? `<p class="notice stub">The wiki is still filling in this guide, so it may be short or missing steps. You can <a href="${wikiUrl}" target="_blank" rel="noopener">add what you know there</a>.</p>` : ''}
+      ${g.stub ? `<p class="notice stub">The wiki is still filling in this guide, so it may be short or missing steps. You can <a href="${wikiUrl}" target="_blank" rel="noopener">add what you know there</a>.</p>` : ''}${g.fromGame ? `<p class="notice stub">The wiki has no walkthrough for this quest yet, so the overview, map and walkthrough here are read from the game's own files (update 1.1, via the <a href="https://rsdwarchive.com/" target="_blank" rel="noopener">RSDW Archive</a>). They give way to the wiki's guide once it's written. You can <a href="${wikiUrl}" target="_blank" rel="noopener">help write it there</a>.</p>` : ''}
       ${g.html}
       <nav class="pn" aria-label="More guides">
         ${prev ? `<a class="pn-prev" href="../${prev.slug}/"><small>${g.kind === 'primary' ? 'Previous in the story' : 'Previous'}</small><span>${esc(prev.title)}</span></a>` : '<span></span>'}
         ${next ? `<a class="pn-next" href="../${next.slug}/"><small>${g.kind === 'primary' ? 'Next in the story' : 'Next'}</small><span>${esc(next.title)}</span></a>` : '<span></span>'}
       </nav>
-      <p class="source">This guide is the wiki's <a href="${wikiUrl}" target="_blank" rel="noopener">${esc(g.wikiTitle)}</a> article, by <a href="${wikiUrl}?action=history" target="_blank" rel="noopener">its editors</a>, reformatted for this site. Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>.</p>
+      <p class="source">This guide is the wiki's <a href="${wikiUrl}" target="_blank" rel="noopener">${esc(g.wikiTitle)}</a> article, by <a href="${wikiUrl}?action=history" target="_blank" rel="noopener">its editors</a>, reformatted for this site${g.fromGame ? `, with the overview, map and walkthrough added from the game's files (<a href="https://github.com/RSDWArchive/RSDWArchive" target="_blank" rel="noopener">RSDWArchive</a>, dataset 1.1.0.1)` : ''}. Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>.</p>
     </article>
   </div>
   <aside class="wrap promos slim">

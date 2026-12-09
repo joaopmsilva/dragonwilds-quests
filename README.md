@@ -38,6 +38,8 @@ It also rebuilds on its own: every hour, [a GitHub Action](.github/workflows/upd
 
 Each guide keeps its address when the wiki renames the article: `slugs.json` pins each wiki page id to its folder. When a folder does have to change, list the old name in `MOVED` in `tools/build.mjs`. The old address then redirects, and the site moves any ticks saved under it.
 
+When the wiki has an article for a quest but no walkthrough yet, `tools/from-game/<slug>.html` can fill in: an overview, map and walkthrough read from the game's files, written in the wiki's own markup. The build adds it only while the article has no Walkthrough section, labels it on the page, and warns when it can go. True Devotee has one, from [RSDWArchive](https://github.com/RSDWArchive/RSDWArchive).
+
 The maps use the world-map tiles from the [penguin map](https://github.com/joaopmsilva/dragonwilds-penguins).
 
 ## Credits and licence
