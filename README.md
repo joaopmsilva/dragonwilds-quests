@@ -8,7 +8,7 @@
 [![Penguin map](https://img.shields.io/badge/Penguin%20map-KGP%20Field%20Guide-c9431a?style=for-the-badge)](https://joaopmsilva.github.io/dragonwilds-penguins/)
 [![Server mod](https://img.shields.io/badge/Server%20mod-RSDWServerAPI-5865F2?style=for-the-badge&logo=github&logoColor=white)](https://joaopmsilva.github.io/RSDWServerAPI/)
 
-- 🗺️ **All 38 quests and 9 activities**: the main story in order, side quests by region, and activities such as X Marks The Spot, The Rug Pull and Penguin Hunting
+- 🗺️ **Every quest and activity** (44 quests and 8 activities after the Luminance update): the main story in order, side quests by region (Penguin Hunting included), and activities such as X Marks The Spot and The Rug Pull
 - ✦ **New and updated guides are marked**, and the newest update has its own row at the top
 - ▶️ **Follow along step by step**: tick off each walkthrough step, see what's next, and jump back to it from the floating progress bar
 - 🎒 **Items to bring** as a checklist, with a copyable list and a bag you can open from anywhere in the guide
@@ -36,6 +36,8 @@ npm run build -- --refresh  # fetches every page again, after a game update
 
 It also rebuilds on its own: every hour, [a GitHub Action](.github/workflows/update.yml) runs `tools/check.mjs`, which asks the wiki in one request whether the quest list or any guide has changed since the last build (`revisions.json`). If one has, it rebuilds and pushes. A new quest joins the site once the wiki has an article for it. New activities still need adding to the list at the top of `tools/build.mjs`.
 
+Each guide keeps its address when the wiki renames the article: `slugs.json` pins each wiki page id to its folder. When a folder does have to change, list the old name in `MOVED` in `tools/build.mjs`. The old address then redirects, and the site moves any ticks saved under it.
+
 The maps use the world-map tiles from the [penguin map](https://github.com/joaopmsilva/dragonwilds-penguins).
 
 ## Credits and licence
@@ -48,7 +50,7 @@ The maps use the world-map tiles from the [penguin map](https://github.com/joaop
 
 ## Also by me
 
-- 🐧 **[KGP Field Guide](https://joaopmsilva.github.io/dragonwilds-penguins/)**: all 208 Killer Gentoo Penguin spots on an interactive map.
+- 🐧 **[KGP Field Guide](https://joaopmsilva.github.io/dragonwilds-penguins/)**: all 223 Killer Gentoo Penguin spots on an interactive map.
 - 🐉 **[RSDWServerAPI](https://joaopmsilva.github.io/RSDWServerAPI/)**: a free server mod and Discord bot for Dragonwilds dedicated servers.
 
 Made by Paradox. ☕ **[Support me on Ko-fi](https://ko-fi.com/paradoxjs)** if this helped.

@@ -30,10 +30,29 @@
   if (done.size || Object.keys(prog).length) keep();
   const saveDone = () => store(DONE_KEY, [...done]);
   const saveProg = () => store(PROG_KEY, prog);
+  // Guides that moved to another address keep what was ticked under the old one.
+  let moved = {};
+  try { moved = JSON.parse(document.getElementById('moved').textContent) || {}; } catch (e) { /* an older page */ }
+  const migrate = () => {
+    let d = false, p = false;
+    Object.keys(moved).forEach(from => {
+      const to = moved[from];
+      if (done.has(from)) { done.delete(from); done.add(to); d = true; }
+      if (prog[from]) {
+        const a = prog[to] && typeof prog[to] === 'object' ? prog[to] : {}, b = prog[from];
+        prog[to] = { s: [...new Set(asArray(a.s).concat(asArray(b.s)))], i: [...new Set(asArray(a.i).concat(asArray(b.i)))], t: Math.max(+a.t || 0, +b.t || 0) };
+        delete prog[from]; p = true;
+      }
+    });
+    if (d) saveDone();
+    if (p) saveProg();
+  };
+  migrate();
   const reload = () => {
     done = new Set(asArray(load(DONE_KEY, [])));
     const p = load(PROG_KEY, {});
     prog = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+    migrate();
   };
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollTo = (el, block) => el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: block || 'start' });
@@ -212,6 +231,7 @@
           prog[slug] = { s: [...s], i: [...i], t: Math.max(+a.t || 0, +b.t || 0) || Date.now() };
           guides++;
         });
+        migrate(); // a backup from before a guide moved
         saveDone(); saveProg();
         marks(); apply();
         say(quests || guides

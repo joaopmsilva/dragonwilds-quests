@@ -101,7 +101,7 @@
   ]
  },
  {
-  "slug": "black-knight-fortress",
+  "slug": "black-knights-fortress",
   "title": "Black Knight Fortress",
   "kind": "primary",
   "regions": [
@@ -113,7 +113,9 @@
   "wiki": "Black Knight Fortress",
   "revid": 82547,
   "stub": false,
-  "requires": []
+  "requires": [
+   "withering-heights"
+  ]
  },
  {
   "slug": "icthlarins-little-helper",
@@ -129,7 +131,7 @@
   "revid": 82548,
   "stub": false,
   "requires": [
-   "black-knight-fortress"
+   "black-knights-fortress"
   ]
  },
  {
@@ -244,6 +246,23 @@
   "revid": 82533,
   "stub": false,
   "requires": []
+ },
+ {
+  "slug": "saradomins-grace",
+  "title": "Saradomin's Grace",
+  "kind": "secondary",
+  "regions": [
+   "Brynmoor"
+  ],
+  "saga": null,
+  "released": "2026-12-08",
+  "updated": null,
+  "wiki": "Saradomin's Grace",
+  "revid": 82667,
+  "stub": false,
+  "requires": [
+   "first-steps"
+  ]
  },
  {
   "slug": "granite-mauled",
@@ -509,9 +528,12 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Restoring Balance",
-  "revid": 82318,
+  "revid": 82669,
   "stub": false,
-  "requires": []
+  "requires": [
+   "first-steps",
+   "dragon-slayer"
+  ]
  },
  {
   "slug": "biohazard",
@@ -559,8 +581,8 @@
   "requires": []
  },
  {
-  "slug": "true-deveotee",
-  "title": "True Deveotee",
+  "slug": "true-devotee",
+  "title": "True Devotee",
   "kind": "secondary",
   "regions": [
    "Dowdun Reach"
@@ -568,8 +590,8 @@
   "saga": null,
   "released": "2026-12-08",
   "updated": null,
-  "wiki": "True Deveotee",
-  "revid": 82534,
+  "wiki": "True Devotee",
+  "revid": 82634,
   "stub": false,
   "requires": []
  },
@@ -661,14 +683,10 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Roving Elves",
-  "revid": 82560,
+  "revid": 82694,
   "stub": false,
   "requires": [
-   "dragon-slayer",
-   "withering-heights",
-   "black-knight-fortress",
-   "icthlarins-little-helper",
-   "heartstrings"
+   "first-steps"
   ]
  },
  {
@@ -685,13 +703,14 @@
   "revid": 81696,
   "stub": true,
   "requires": [
-   "x-marks-the-spot"
+   "x-marks-the-spot",
+   "black-knights-fortress"
   ]
  },
  {
   "slug": "penguin-hunting",
   "title": "Penguin Hunting",
-  "kind": "activity",
+  "kind": "secondary",
   "regions": [
    "Everywhere"
   ],
@@ -705,7 +724,7 @@
  },
  {
   "slug": "x-marks-the-spot",
-  "title": "X Marks The Spot",
+  "title": "X marks the Spot",
   "kind": "activity",
   "regions": [
    "Fellhollow"

@@ -31,9 +31,11 @@ const REFRESH = process.argv.includes('--refresh');
 // doesn't give come from the update notes (Update:Eye on Ashenfall - 1.0.2).
 // `requires`: guides that must be fully done first. Quests get theirs from the wiki's
 // Requirements row; activities have none, so these come from the articles' own text.
+// `kind`: Penguin Hunting has been a side quest in the game since 1.1, though the wiki's
+// list doesn't have it (yet: if it's added there, that entry is used and this one merged in).
 const ACTIVITIES = [
-  { page: 'The Rug Pull', region: 'Umbral Sands', released: '10 November 2026', requires: ['X Marks The Spot', "Black Knight's Fortress"] },
-  { page: 'Penguin Hunting', title: 'Penguin Hunting', region: 'Everywhere', released: '10 November 2026', penguins: true },
+  { page: 'The Rug Pull', region: 'Umbral Sands', released: '10 November 2026', requires: ['X Marks The Spot', 'Black Knight Fortress'] },
+  { page: 'Penguin Hunting', title: 'Penguin Hunting', kind: 'secondary', region: 'Everywhere', released: '10 November 2026', penguins: true },
   { page: 'X Marks The Spot', region: 'Fellhollow', requires: ['Dragon Slayer'] },
   { page: 'Statues of Saradomin' },
   { page: 'Agility Course' },
@@ -48,7 +50,15 @@ const UPDATED = {
 };
 const REGIONS = {
   'Temple Woods': '#3f8f7f', Brynmoor: '#1b8a3a', Ghornfell: '#c99400', Fellhollow: '#7b3fbf',
-  'Dowdun Reach': '#1f6fd1', 'Umbral Sands': '#e0601a', 'Scorned Wilderness': '#b0204a', Everywhere: '#5b6876',
+  'Dowdun Reach': '#1f6fd1', 'Umbral Sands': '#e0601a', 'Scorned Wilderness': '#b0204a', Disgleiried: '#12a4b5',
+  Everywhere: '#5b6876',
+};
+// Addresses that were live for a while before the guide's own came back (a wiki rename
+// gave it a new one): each becomes a page that sends people on, and ticks saved under it
+// move across. Addresses no longer change on renames: see slugs.json.
+const MOVED = {
+  'black-knight-fortress': 'black-knights-fortress',
+  'true-deveotee': 'true-devotee',
 };
 const REGION_ORDER = Object.keys(REGIONS);
 // Sections kept but folded away, and sections dropped.
@@ -156,7 +166,7 @@ async function guideList() {
     regions: regionsOf(unlink(r['Region/Area'])), released: isoDate(r.Date),
   }));
   ACTIVITIES.forEach((a, i) => guides.push({
-    page: a.page, title: a.title || a.page, kind: 'activity', order: i,
+    page: a.page, title: a.title || a.page, kind: a.kind || 'activity', order: a.kind ? 1000 + i : i,
     regions: a.region ? [a.region] : [], released: isoDate(a.released), penguins: a.penguins,
     requiresTitles: a.requires,
   }));
@@ -166,7 +176,6 @@ async function guideList() {
     guides.splice(guides.indexOf(g), 1);
   }
   for (const g of guides) {
-    g.slug = slugify(g.title);
     if (UPDATED[g.title]) g.updated = { date: isoDate(UPDATED[g.title].date), note: UPDATED[g.title].note };
   }
   return guides;
@@ -250,7 +259,12 @@ async function buildGuide(g, byTitle, redirects) {
   $('p').each((_, p) => { if (/stacked square tile|filter one or more spawn points/i.test($(p).text())) $(p).remove(); });
   // Wiki placeholders: a template that isn't there ("Template:Wanted!") and "click to edit" stubs.
   $('p').each((_, p) => { if (/^Template:S/.test(text($(p).text()))) $(p).remove(); });
-  $('a[href*="action=edit"]').each((_, a) => { const box = $(a).closest('p, div, li'); (box.length ? box : $(a)).remove(); });
+  // (Red links to pages not written yet stay: the links pass below turns them into text. And
+  // never the article itself: a link right in it would take the whole guide away.)
+  $('a[href*="action=edit"]').not('.new').each((_, a) => {
+    const box = $(a).closest('p, div, li');
+    (box.length && !box.hasClass('mw-parser-output') ? box : $(a)).remove();
+  });
   $('.messagebox').each((_, e) => { if ($(e).hasClass('stub')) g.stub = true; $(e).remove(); });
   $('.mw-heading').each((_, e) => { $(e).replaceWith($(e).children('h1,h2,h3,h4,h5,h6')); });
   $('span.mw-headline').each((_, e) => { $(e).replaceWith($(e).html()); });
@@ -351,18 +365,32 @@ async function buildGuide(g, byTitle, redirects) {
   });
 
   // Guides this one needs fully done first: the ones the Requirements row links to, except
-  // where it's enough to be partway through ("Partial completion of", "(Starting)").
+  // where being partway through is enough ("Partial completion of", "(Starting)") or the
+  // quest is only suggested. Read clause by clause: "Full completion of First Steps; Partial
+  // or full completion of:" and a list under it needs First Steps only.
   const requires = new Set();
+  const SKIP = /partial|starting|started|recommend|suggest|optional/i;
+  const clauses = s => s.split(/;|\.\s|\n/).map(c => c.trim()).filter(Boolean);
+  // Links to guides become ⟦slug⟧, so a quest's own name ("Getting Started") isn't read as words.
+  const take = clause => {
+    if (SKIP.test(clause.replace(/⟦[^⟧]*⟧/g, ''))) return;
+    for (const m of clause.matchAll(/⟦([^⟧]+)⟧/g)) requires.add(m[1]);
+  };
   $('.qd-row').each((_, row) => {
     if (!/^requirements$/i.test(text($(row).children('.qd-k').text()))) return;
-    const v = $(row).children('.qd-v');
-    // Each list line, and the text around the list.
-    const lines = [v.clone().find('ul, ol').remove().end(), ...v.find('li').toArray().map(li => $(li))];
-    for (const line of lines) {
-      // Read without the links' own words: "Getting Started" is a quest, not "started".
-      if (/partial|starting|started/i.test(line.clone().find('a').remove().end().text())) continue;
-      line.find('a[href^="../"]').each((__, a) => { requires.add($(a).attr('href').split('/')[1]); });
+    const v = $(row).children('.qd-v').clone();
+    v.find('a[href^="../"]').each((__, a) => { $(a).replaceWith(`⟦${$(a).attr('href').split('/')[1]}⟧`); });
+    // The text up to each list is read as a whole, and its last clause introduces the list.
+    let buf = '';
+    const flush = () => { const cs = clauses(buf); cs.forEach(take); buf = ''; return cs.pop() || ''; };
+    for (const node of v.contents().toArray()) {
+      if (node.type === 'tag' && (node.name === 'ul' || node.name === 'ol')) {
+        const intro = flush();
+        // A list's lines count only if what introduces it does.
+        if (!SKIP.test(intro.replace(/⟦[^⟧]*⟧/g, ''))) $(node).children('li').each((__, li) => clauses($(li).text()).forEach(take));
+      } else buf += $(node).text() + (node.type === 'tag' && node.name === 'p' ? '\n' : '');
     }
+    flush();
   });
   g.requires = [...requires];
 
@@ -559,7 +587,7 @@ function suite(up) {
   return `<nav class="suite" aria-label="Dragonwilds tools">
   <div class="suite-in">
     <a class="st st-q" href="${up || './'}" aria-current="page"><span class="st-ico" aria-hidden="true"><img src="${up}img/icons/journal.png" alt="" width="48" height="48"></span><span class="st-t"><b><span class="st-l">Quest guides</span><span class="st-s">Quests</span></b><small>Every quest, step by step</small></span></a>
-    <a class="st st-p" href="${PENGUINS}"><span class="st-ico" aria-hidden="true"><img src="${up}img/icons/penguin-coin.png" alt="" width="48" height="48"></span><span class="st-t"><b><span class="st-l">Penguin map</span><span class="st-s">Penguins</span></b><small>All 208 KGP spots</small></span></a>
+    <a class="st st-p" href="${PENGUINS}"><span class="st-ico" aria-hidden="true"><img src="${up}img/icons/penguin-coin.png" alt="" width="48" height="48"></span><span class="st-t"><b><span class="st-l">Penguin map</span><span class="st-s">Penguins</span></b><small>All 223 KGP spots</small></span></a>
     <a class="st st-m" href="${MOD}"><span class="st-ico" aria-hidden="true"><img src="${up}img/icons/lodestone.png" alt="" width="48" height="48"></span><span class="st-t"><b><span class="st-l">Server mod</span><span class="st-s">Server mod</span></b><small>Discord bot for your server</small></span></a>
   </div>
 </nav>`;
@@ -591,6 +619,7 @@ function footer(up) {
     <p class="foot-links"><a href="${PENGUINS}">Penguin map</a> · <a href="${MOD}">Server mod &amp; Discord bot</a> · <a href="${REPO}" target="_blank" rel="noopener">Source</a> · <a href="${KOFI}" target="_blank" rel="noopener" data-goatcounter-click="ko-fi" data-goatcounter-title="Ko-fi button">Buy me a coffee</a></p>
   </div>
 </footer>
+<script type="application/json" id="moved">${JSON.stringify(MOVED)}</script>
 <script>window.goatcounter = { path: '/dragonwilds-quests/', title: 'Quest guides' };</script>
 <script data-goatcounter="https://kgpguide.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`;
 }
@@ -695,7 +724,7 @@ ${topbar('')}
     <aside class="promos">
       <a class="promo penguin" href="${PENGUINS}">
         <img class="promo-ico" src="img/icons/penguin-coin.png" alt="" width="48" height="48" aria-hidden="true">
-        <span><b>Hunting penguins?</b> All 208 Killer Gentoo Penguin spots on an interactive map, with a found-it checklist.</span>
+        <span><b>Hunting penguins?</b> All 223 Killer Gentoo Penguin spots on an interactive map, with a found-it checklist.</span>
         <span class="promo-go">Open the map →</span>
       </a>
       <a class="promo mod" href="${MOD}">
@@ -749,7 +778,7 @@ ${topbar('../')}
     ${toc ? `<aside class="side">${toc}</aside>` : ''}
     <article class="content${toc ? '' : ' wide'}">
       ${g.updated ? `<p class="notice upd"><b>Updated ${niceDate(g.updated.date)}:</b> ${esc(g.updated.note)}.</p>` : ''}
-      ${g.penguins ? `<a class="cta" href="${PENGUINS}"><img class="cta-ico" src="../img/icons/penguin-coin.png" alt="" width="48" height="48" aria-hidden="true"><span><b>Open the penguin map</b> All 208 spots, filters and a found-it checklist</span><span aria-hidden="true">→</span></a>` : ''}
+      ${g.penguins ? `<a class="cta" href="${PENGUINS}"><img class="cta-ico" src="../img/icons/penguin-coin.png" alt="" width="48" height="48" aria-hidden="true"><span><b>Open the penguin map</b> All 223 spots, filters and a found-it checklist</span><span aria-hidden="true">→</span></a>` : ''}
       ${g.stub ? `<p class="notice stub">The wiki is still filling in this guide, so it may be short or missing steps. You can <a href="${wikiUrl}" target="_blank" rel="noopener">add what you know there</a>.</p>` : ''}
       ${g.html}
       <nav class="pn" aria-label="More guides">
@@ -787,6 +816,36 @@ for (const g of [...guides]) {
     guides.splice(guides.indexOf(g), 1);
   }
 }
+// The same article twice (an activity listed here that the wiki's list now has too): the
+// list's entry stays, with what this script adds to it.
+const byId = new Map();
+for (const g of [...guides]) {
+  const p = await parsePage(g.page);
+  const first = byId.get(p.pageid);
+  if (first) {
+    first.penguins ||= g.penguins;
+    first.requiresTitles ||= g.requiresTitles;
+    guides.splice(guides.indexOf(g), 1);
+    continue;
+  }
+  byId.set(p.pageid, g);
+  g.pageid = p.pageid;
+  // A list entry that links through a redirect ("True Deveotee") takes the article's own title.
+  if (g.title === g.page && p.title !== g.page) g.title = p.title;
+}
+// Each guide keeps its address for good: it goes with the article's page ID, which a rename
+// on the wiki keeps. New guides get one from their title.
+const SLUGS = path.join(ROOT, 'slugs.json');
+const slugById = existsSync(SLUGS) ? JSON.parse(readFileSync(SLUGS, 'utf8')) : {};
+for (const g of guides) {
+  g.slug = slugById[g.pageid] || slugify(g.title);
+  slugById[g.pageid] = g.slug;
+}
+const taken = new Map();
+for (const g of guides) {
+  if (taken.has(g.slug)) throw new Error(`${g.title} and ${taken.get(g.slug).title} would both be at /${g.slug}/`);
+  taken.set(g.slug, g);
+}
 const byTitle = new Map();
 for (const g of guides) { byTitle.set(g.page.toLowerCase(), g); byTitle.set(g.title.toLowerCase(), g); }
 for (const g of guides) { const p = await parsePage(g.page); byTitle.set(p.title.toLowerCase(), g); revisions[p.title] = p.revid; }
@@ -817,7 +876,7 @@ for (const g of guides) {
 // The activities' hand-listed requirements, by title.
 for (const g of guides) {
   for (const t of g.requiresTitles || []) {
-    const r = byTitle.get(t.toLowerCase());
+    const r = byTitle.get(t.toLowerCase()) || byTitle.get((redirects.get(t) || '').toLowerCase());
     if (r) g.requires.push(r.slug); else console.warn(`${g.title}: requires "${t}", which isn't a guide here`);
   }
 }
@@ -826,10 +885,35 @@ const requiresJson = JSON.stringify(Object.fromEntries(guides.map(g => [g.slug, 
   .replace(/</g, '\\u003c');
 
 const latest = guides.map(g => g.updated?.date || g.released).filter(Boolean).sort().pop();
-// Folders from an earlier build whose guide is gone.
+// Folders from an earlier build whose guide is gone, or old addresses no longer kept.
 const slugs = new Set(guides.map(g => g.slug));
 for (const d of readdirSync(ROOT)) {
-  if (!slugs.has(d) && existsSync(path.join(ROOT, d, '.guide'))) rmSync(path.join(ROOT, d), { recursive: true });
+  const ours = existsSync(path.join(ROOT, d, '.guide')) || existsSync(path.join(ROOT, d, '.moved'));
+  if (ours && !slugs.has(d) && !MOVED[d]) rmSync(path.join(ROOT, d), { recursive: true });
+}
+// Old addresses send people on to the guide's own.
+for (const [from, to] of Object.entries(MOVED)) {
+  const g = guides.find(x => x.slug === to);
+  if (!g) { console.warn(`/${from}/ moved to /${to}/, which isn't a guide any more`); continue; }
+  if (existsSync(path.join(ROOT, from, '.guide'))) rmSync(path.join(ROOT, from), { recursive: true });
+  mkdirSync(path.join(ROOT, from), { recursive: true });
+  writeFileSync(path.join(ROOT, from, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(g.title)} · moved</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${SITE}${to}/">
+<meta http-equiv="refresh" content="0; url=../${to}/">
+</head>
+<body>
+<p>This guide is now at <a href="../${to}/">${esc(g.title)}</a>.</p>
+<script>location.replace('../${to}/' + location.hash);</script>
+</body>
+</html>
+`);
+  writeFileSync(path.join(ROOT, from, '.moved'), to + '\n');
 }
 for (const kind of ['primary', 'secondary', 'activity']) {
   const list = guides.filter(g => g.kind === kind).sort((a, b) => a.order - b.order);
@@ -852,6 +936,7 @@ writeFileSync(path.join(ROOT, 'guides.json'), JSON.stringify(guides.map(g => ({
   updated: g.updated || null, wiki: g.wikiTitle, revid: g.revid, stub: !!g.stub, requires: g.requires,
 })), null, 1) + '\n');
 writeFileSync(path.join(ROOT, 'revisions.json'), JSON.stringify(revisions, null, 1) + '\n');
+writeFileSync(SLUGS, JSON.stringify(slugById, null, 1) + '\n');
 
 // Pictures no page uses any more.
 let removed = 0;
