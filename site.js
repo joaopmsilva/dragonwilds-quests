@@ -699,6 +699,165 @@
       });
     }
 
+    // ---- the map beside the guide (wide screens): the places in the part you're reading ----
+    const side = document.querySelector('.sidemap');
+    const wide = window.matchMedia('(min-width: 1280px)');
+    if (side && where.length) {
+      const COLORS = ['#d9822b', '#2f7fd8', '#2e9b62', '#c8457a', '#8a5cd0', '#1f9aa8'];
+      const wrap = side.closest('.gwrap');
+      const names = side.querySelector('.sm-names');
+      const foot = side.querySelector('.sm-foot');
+      const el = side.querySelector('.sm-map');
+      // Each paragraph, step or line with names on the map, in page order.
+      const blocks = [], byEl = new Map();
+      document.querySelectorAll('.content .wpin').forEach(w => {
+        const b = w.querySelector('button.where');
+        if (!b || !where[+b.dataset.w]) return;
+        const at = w.closest('li, p, tr, .qd-row, dd, dt, figcaption, h3, h4') || w.parentElement;
+        let blk = byEl.get(at);
+        if (!blk) { blk = { el: at, items: [], spans: [] }; byEl.set(at, blk); blocks.push(blk); }
+        if (!blk.items.includes(+b.dataset.w)) blk.items.push(+b.dataset.w);
+        blk.spans.push(w);
+      });
+      let map = null, layer = null, shown = '', current = null, preview = null, restore = 0;
+      const itemOf = w => +w.querySelector('button.where').dataset.w;
+      // The part being read: of those on screen, the one nearest a line a third of the way
+      // down; with none on screen, the next one below (or the last one above).
+      function pick() {
+        const line = Math.min(innerHeight * 0.35, 280);
+        let best = null, bestD = Infinity, above = null, below = null;
+        for (const b of blocks) {
+          const r = b.el.getBoundingClientRect();
+          if (!r.height) continue; // in a folded section
+          if (r.bottom <= 0) { above = b; continue; }
+          if (r.top >= innerHeight) { below = below || b; continue; }
+          const d = r.top > line ? r.top - line : r.bottom < line ? line - r.bottom : 0;
+          if (d < bestD) { best = b; bestD = d; }
+        }
+        return best || below || above;
+      }
+      function draw(items, colors, blk) {
+        const key = items.join(',') + '|' + (blk ? blocks.indexOf(blk) : 'p');
+        if (key === shown) return;
+        shown = key;
+        // The names, with their colours, above the map and in the text.
+        names.replaceChildren(...items.map((i, k) => {
+          const c = document.createElement('button');
+          c.type = 'button';
+          c.className = 'sm-chip';
+          c.style.setProperty('--c', colors[k]);
+          c.title = 'Show only ' + where[i].t;
+          c.innerHTML = '<i></i><span></span>';
+          c.lastChild.textContent = where[i].t;
+          c.addEventListener('click', () => { preview = i; draw([i], [colors[k]], null); });
+          return c;
+        }));
+        document.querySelectorAll('.wpin.mapped').forEach(w => { w.classList.remove('mapped'); w.style.removeProperty('--c'); });
+        if (blk) blk.spans.forEach(w => {
+          const k = items.indexOf(itemOf(w));
+          if (k >= 0) { w.classList.add('mapped'); w.style.setProperty('--c', colors[k]); }
+        });
+        // Where the pins come from, when it isn't the thing's own map on the wiki.
+        const notes = items.map(i => where[i]).map(p =>
+          p.in ? 'The wiki says ' + p.t + ' is in ' + p.in + '; the pin marks ' + p.in + '.'
+            : p.game === 1 ? p.t + ': where the game\'s own map names it.'
+              : p.game === 2 ? p.t + ': where it is in the game\'s files.' : '').filter(Boolean);
+        foot.textContent = notes.length ? notes.join(' ') : items.length ? 'Hover over a name in the guide to see just that one.' : '';
+        if (!map) return;
+        layer.clearLayers();
+        // One pin per spot; a few pins are labelled.
+        const total = items.reduce((n, i) => n + where[i].m.length, 0);
+        const spots = new Map();
+        items.forEach((i, k) => {
+          const p = where[i];
+          p.m.forEach(m => {
+            const id = m[0] + ',' + m[1];
+            let s = spots.get(id);
+            if (!s) { s = { m, c: colors[k], labels: [], pops: [] }; spots.set(id, s); }
+            const sub = [m[2], m[3]].find(x => x && x.length <= 40);
+            // (Several spots of one thing, none with a name of its own, need no labels.)
+            const label = p.m.length === 1 ? (p.in ? p.t + ', in ' + p.in : p.t) : (items.length > 1 ? p.t + (sub ? ' · ' + sub : '') : sub);
+            if (label && !s.labels.includes(label)) s.labels.push(label);
+            s.pops.push([m[2] || p.t, m[3] || (p.in ? 'In ' + p.in : '')]);
+          });
+        });
+        const pts = [];
+        spots.forEach(s => {
+          const ll = L.latLng(s.m[1], s.m[0]);
+          pts.push(ll);
+          const mk = L.marker(ll, { icon: L.divIcon({ className: '', html: '<div class="qpin" style="background:' + s.c + '"></div>', iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -8] }), title: s.labels.join(' / ') });
+          // "Ceridwen, in Fynedfa" says all that "Fynedfa" would.
+          const labels = s.labels.filter(l => !s.labels.some(o => o !== l && o.endsWith(', in ' + l)));
+          if (total <= 10 && labels.length) mk.bindTooltip(labels.join(' / '), { permanent: true, direction: 'right', offset: [10, 0], className: 'wb-label' });
+          const pop = document.createElement('div');
+          s.pops.forEach(([t, d]) => {
+            const h = document.createElement('span'); h.className = 'pop-t'; h.textContent = t; pop.append(h);
+            if (d) pop.append(d);
+          });
+          mk.bindPopup(pop, { maxWidth: 260 });
+          layer.addLayer(mk);
+        });
+        if (!pts.length) return;
+        const animate = !reduceMotion;
+        // Zoomed out enough to see the way there.
+        if (pts.length === 1) map.setView(pts[0], 2, { animate });
+        else map.fitBounds(L.latLngBounds(pts), { padding: [28, 28], maxZoom: 3, animate });
+      }
+      const colorsFor = items => items.map((_, k) => COLORS[k % COLORS.length]);
+      function update() {
+        if (preview != null) return;
+        const b = pick();
+        if (b && b !== current) { current = b; draw(b.items, colorsFor(b.items), b); }
+      }
+      // Hovering (or tabbing to) a name shows just that one for a moment.
+      const hoverIn = e => {
+        const w = e.target.closest && e.target.closest('.content .wpin');
+        if (!w || !map) return;
+        clearTimeout(restore);
+        const i = itemOf(w);
+        const k = current && w.closest('li, p, tr, .qd-row, dd, dt, figcaption, h3, h4') === current.el ? current.items.indexOf(i) : -1;
+        preview = i;
+        const c = COLORS[Math.max(0, k) % COLORS.length];
+        draw([i], [c], null);
+        w.classList.add('mapped');
+        w.style.setProperty('--c', c);
+      };
+      const hoverOut = e => {
+        if (!e.target.closest || !e.target.closest('.content .wpin')) return;
+        clearTimeout(restore);
+        restore = setTimeout(() => { preview = null; current = null; update(); }, 400);
+      };
+      let sticky = false;
+      function start() {
+        if (map || !wide.matches) return;
+        leaflet().then(() => {
+          if (map) return;
+          el.replaceChildren();
+          map = newMap(el, { scrollWheelZoom: false });
+          layer = L.layerGroup().addTo(map);
+          el.addEventListener('click', () => map.scrollWheelZoom.enable(), { once: true });
+          shown = ''; current = null; update();
+          if (!sticky) {
+            sticky = true;
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+              // Scrolling ends a preview picked from the names above the map.
+              if (preview != null && !document.querySelector('.content .wpin:hover')) preview = null;
+              if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); }
+            }, { passive: true });
+            window.addEventListener('resize', () => { if (map) map.invalidateSize(); update(); });
+            document.addEventListener('mouseover', hoverIn);
+            document.addEventListener('mouseout', hoverOut);
+            document.addEventListener('focusin', hoverIn);
+            document.addEventListener('focusout', hoverOut);
+            document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { current = null; update(); }));
+          }
+        }, () => { wrap.classList.add('map-failed'); });
+      }
+      start();
+      if (wide.addEventListener) wide.addEventListener('change', () => { start(); if (map) setTimeout(() => map.invalidateSize(), 50); });
+    }
+
     // ---- the guide's own maps, built when scrolled to ----
     const maps = [...document.querySelectorAll('.qmap')];
     if (!maps.length || !window.L) return;

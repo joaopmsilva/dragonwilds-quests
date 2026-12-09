@@ -18,7 +18,7 @@
 - 💾 **Backup and restore**: download your progress as a small file and restore it after clearing your browser, or on another device
 - 🔎 **Search and filters** by type and region
 - 📍 **Interactive maps** of quest locations, on the game's world map
-- 🧭 **See where anyone or anything is**: a pin after the name of an NPC, monster, resource or place opens a map of where it is, so you don't have to look it up on the wiki
+- 🧭 **See where everyone and everything is**: on a wide screen, a map beside the guide follows along as you read, showing the NPCs, monsters, resources and places in the step you're on (hover over a name to see just that one). On smaller screens, a pin after each name opens the map
 - 📱 Works on phones, light and dark mode
 
 ## Where the guides come from

@@ -792,7 +792,7 @@ ${topbar('../')}
     </div>
   </header>
 
-  <div class="gwrap">
+  <div class="gwrap${g.where?.length ? ' has-map' : ''}">
     ${toc ? `<aside class="side">${toc}</aside>` : ''}
     <article class="content${toc ? '' : ' wide'}">
       ${g.updated ? `<p class="notice upd"><b>Updated ${niceDate(g.updated.date)}:</b> ${esc(g.updated.note)}.</p>` : ''}
@@ -805,6 +805,7 @@ ${topbar('../')}
       </nav>
       <p class="source">This guide is the wiki's <a href="${wikiUrl}" target="_blank" rel="noopener">${esc(g.wikiTitle)}</a> article, by <a href="${wikiUrl}?action=history" target="_blank" rel="noopener">its editors</a>, reformatted for this site${g.fromGame ? `, with the overview, map and walkthrough added from the game's files (<a href="https://github.com/RSDWArchive/RSDWArchive" target="_blank" rel="noopener">RSDWArchive</a>, dataset 1.1.0.1)` : ''}. Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>.</p>
     </article>
+    ${g.where?.length ? `<aside class="sidemap" aria-label="Map of the places in the part you're reading"><div class="sm-head"><small>On the map</small><div class="sm-names"></div></div><div class="sm-map"></div><p class="sm-foot"></p></aside>` : ''}
   </div>
   <aside class="wrap promos slim">
     <a class="promo mod" href="${MOD}">
