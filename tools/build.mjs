@@ -364,7 +364,11 @@ async function buildGuide(g, byTitle, redirects) {
       const target = byTitle.get(title.toLowerCase());
       if (target && target !== g) { $a.attr('href', `../${target.slug}/${h ? '#' + h : ''}`); }
       else if (target === g) { $a.attr('href', h ? '#' + h : '#top'); }
-      else { $a.attr('href', WIKI + href); $a.attr('target', '_blank'); $a.attr('rel', 'noopener'); $a.addClass('wl'); }
+      else {
+        $a.attr('href', WIKI + href); $a.attr('target', '_blank'); $a.attr('rel', 'noopener'); $a.addClass('wl');
+        // For the pins that show where it is (see "where things are").
+        if (!/^[A-Za-z]+:/.test(title)) { $a.attr('data-w', title); linked.add(title); }
+      }
     } else if (href.startsWith('//')) {
       $a.attr('href', 'https:' + href); $a.attr('target', '_blank'); $a.attr('rel', 'noopener');
     } else if (href.startsWith('/')) {
@@ -411,6 +415,7 @@ async function buildGuide(g, byTitle, redirects) {
   const maps = [];
   for (const el of $('.map').toArray()) {
     const data = JSON.parse($(el).attr('data-json') || '{}');
+    $(el).find('[data-w]').removeAttr('data-w');
     const popups = $(el).find('.map-popup').toArray().map(p => $(p).children('span').toArray().map(s => $(s).html() || ''));
     const markers = [];
     (data.markers || []).forEach((m, i) => {
@@ -812,10 +817,133 @@ ${topbar('../')}
 <div class="lightbox" id="lightbox" hidden><img alt=""><button type="button" aria-label="Close">×</button></div>
 ${footer('../')}
 <script type="application/json" id="requires">${requiresJson}</script>
+${g.where?.length ? `<script type="application/json" id="where">${JSON.stringify(g.where).replace(/</g, '\\u003c')}</script>\n` : ''}
 ${g.hasMap ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>\n' : ''}<script src="../site.js"></script>
 </body>
 </html>
 `;
+}
+
+// ---------- where things are ----------
+// A link to an NPC, monster, item or place gets a pin that opens a small map, so nobody has
+// to go to the wiki to see where to go. Where from, in order: the linked page's own map on
+// the wiki; where the game writes the place's name on its map (tools/places.json); or, for a
+// page with neither, the place its infobox says it's in, when that place is on the map.
+// What each page had is kept in tools/where.json with the page's revision, so a rebuild
+// fetches only the pages that changed (asking costs one request per 50 pages).
+const WHERE = path.join(ROOT, 'tools', 'where.json');
+const PLACES = JSON.parse(readFileSync(path.join(ROOT, 'tools', 'places.json'), 'utf8')).places;
+const placeKey = s => String(s).toLowerCase().replace(/[’]/g, "'").replace(/^the\s+/, '').trim();
+const placeBy = new Map(PLACES.map(p => [placeKey(p.name), p]));
+const linked = new Set(); // every page the guides link to on the wiki
+// The infobox's "location": the first page it links to, or its text when that's short.
+function infoboxIn(src) {
+  const m = src.match(/\|\s*location\s*=([\s\S]*?)(?=\n\s*\||\n\}\})/i);
+  if (!m) return null;
+  const link = m[1].match(/\[\[([^\]|#]+)/);
+  if (link) return link[1].trim();
+  const t = text(m[1].replace(/<[^>]+>|'''?|\*/g, ''));
+  return t && t.length <= 40 ? t : null;
+}
+// Markers on a page's maps: [x, y, label, description], the last two when there are any.
+function pageMarkers(html, title) {
+  const $ = cheerio.load(html, null, false);
+  const out = [], seen = new Set();
+  for (const el of $('.map').toArray()) {
+    let data;
+    try { data = JSON.parse($(el).attr('data-json') || '{}'); } catch { continue; }
+    const popups = $(el).find('.map-popup').toArray().map(p => $(p).children('span').toArray().map(s => text($(s).text())));
+    (data.markers || []).forEach((mk, i) => {
+      if (!mk.position || !onMap(mk.position)) return;
+      const [x, y] = mk.position.map(Math.round);
+      if (seen.has(x + ',' + y)) return;
+      seen.add(x + ',' + y);
+      let [t, d] = popups[i] || [text(mk.popup?.title || ''), text(mk.popup?.description || '')];
+      if (t === title) t = '';
+      out.push(d ? [x, y, t, d] : t ? [x, y, t] : [x, y]);
+    });
+  }
+  return out;
+}
+async function findWhere(titles) {
+  const old = existsSync(WHERE) ? JSON.parse(readFileSync(WHERE, 'utf8')) : {};
+  const pages = {}, alias = new Map(), changed = [];
+  const list = [...titles].sort();
+  for (let i = 0; i < list.length; i += 50) {
+    const j = await get(`${API}?action=query&format=json&formatversion=2&redirects=1&prop=templates|revisions&rvprop=ids&tltemplates=Template:Map&tllimit=max&titles=${encodeURIComponent(list.slice(i, i + 50).join('|'))}`);
+    const to = new Map([...(j.query.normalized || []), ...(j.query.redirects || [])].map(r => [r.from, r.to]));
+    for (const t of list.slice(i, i + 50)) { let x = t; for (let n = 0; n < 3 && to.has(x); n++) x = to.get(x); if (x !== t) alias.set(t, x); }
+    for (const p of j.query.pages) {
+      if (p.missing || !p.revisions) continue;
+      const rev = p.revisions[0].revid, map = !!p.templates?.length;
+      if (old[p.title]?.rev === rev) pages[p.title] = old[p.title];
+      else changed.push({ title: p.title, rev, map });
+    }
+    await sleep(300);
+  }
+  // Pages with a map: its markers. Pages without: where the infobox says it is.
+  const withMap = changed.filter(c => c.map), without = changed.filter(c => !c.map);
+  if (changed.length) console.log(`Where things are: ${withMap.length} maps and ${without.length} other pages to read`);
+  for (const c of withMap) {
+    const j = await get(`${API}?action=parse&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&prop=text&oldid=${c.rev}`);
+    const m = pageMarkers(j.parse?.text || '', c.title);
+    pages[c.title] = m.length ? { rev: c.rev, m } : { rev: c.rev };
+    await sleep(300);
+  }
+  for (let i = 0; i < without.length; i += 50) {
+    const batch = without.slice(i, i + 50);
+    const j = await get(`${API}?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&revids=${batch.map(c => c.rev).join('|')}`);
+    const src = new Map(j.query.pages.map(p => [p.title, p.revisions?.[0]?.slots?.main?.content || '']));
+    for (const c of batch) { const w = infoboxIn(src.get(c.title) || ''); pages[c.title] = w ? { rev: c.rev, in: w } : { rev: c.rev }; }
+    await sleep(300);
+  }
+  const sorted = Object.fromEntries(Object.keys(pages).sort().map(k => [k, pages[k]]));
+  writeFileSync(WHERE, JSON.stringify(sorted, null, 0).replace(/\},"/g, '},\n"') + '\n');
+  return { pages, alias };
+}
+// What a pin shows: the page's title, its markers, and where they came from (game: 1 where
+// the game's map names the place, 2 a place placed by what stands there).
+const gameFrom = p => (p.from ? 2 : 1);
+function pinFor(title, { pages, alias }) {
+  const t = alias.get(title) || title;
+  const e = pages[t];
+  if (e?.m?.length) return { t, m: e.m };
+  const p = placeBy.get(placeKey(t));
+  if (p) return { t, m: [[p.x, p.y]], game: gameFrom(p) };
+  if (e?.in) {
+    const it = alias.get(e.in) || e.in;
+    const q = placeBy.get(placeKey(it));
+    if (q) return { t, m: [[q.x, q.y]], in: q.name, game: gameFrom(q) };
+    const pm = pages[it]?.m;
+    if (pm?.length === 1) return { t, m: pm, in: it };
+  }
+  return null;
+}
+// After a guide is built: a pin after the links to things that are on the map (once per
+// paragraph or line), and what the pins show for the page.
+function addPins(g, where) {
+  const $ = cheerio.load(g.html, null, false);
+  const list = [], idx = new Map(), pinned = new Map();
+  $('a[data-w]').each((_, a) => {
+    const $a = $(a);
+    const pin = pinFor($a.attr('data-w'), where);
+    $a.removeAttr('data-w');
+    if (!pin || $a.closest('h1, h2, summary').length) return;
+    // Not in the middle of a word ("<a>Z</a><a>ogres</a>").
+    const after = a.next;
+    if (after && ((after.type === 'tag' && after.name === 'a') || (after.type === 'text' && /^[\p{L}\p{N}]/u.test(after.data)))) return;
+    const block = $a.closest('p, li, td, th, dd, dt, figcaption, h3, h4, .qd-v')[0] || null;
+    const seen = pinned.get(block) || new Set();
+    pinned.set(block, seen);
+    if (seen.has(pin.t)) return;
+    seen.add(pin.t);
+    if (!idx.has(pin.t)) { idx.set(pin.t, list.length); list.push(pin); }
+    // Together, so the pin never starts a line on its own.
+    $a.wrap('<span class="wpin"></span>');
+    $a.after(`<button type="button" class="where" data-w="${idx.get(pin.t)}" aria-label="Where ${esc(pin.t)} is" title="Show on the map"></button>`);
+  });
+  g.html = $.html();
+  g.where = list;
 }
 
 // ---------- build ----------
@@ -885,6 +1013,9 @@ for (const g of guides) {
   await buildGuide(g, byTitle, redirects);
   console.log(`${g.html.length} chars${g.hasMap ? ', map' : ''}${g.stub ? ', stub' : ''}`);
 }
+const where = await findWhere(linked);
+for (const g of guides) addPins(g, where);
+console.log(`Pins: ${guides.reduce((n, g) => n + g.where.length, 0)} on ${guides.filter(g => g.where.length).length} guides (${Object.values(where.pages).filter(p => p.m).length} wiki maps, ${PLACES.length} place names)`);
 
 // The activities' hand-listed requirements, by title.
 for (const g of guides) {

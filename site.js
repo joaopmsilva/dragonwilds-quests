@@ -584,36 +584,142 @@
     box.addEventListener('click', close);
     window.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
 
-    // ---- maps: the wiki's world map (tiles from the penguin map), built when scrolled to ----
+    // ---- maps: the wiki's world map (tiles from the penguin map) ----
+    const TILES = 'https://joaopmsilva.github.io/dragonwilds-penguins/tiles/{z}/{x}_{y}.png';
+    const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min';
+    const mult = 6144 / 420000 / 16, offX = 11075, offY = 117685;
+    let kit = null;
+    function newMap(el, opts) {
+      if (!kit) {
+        const crs = L.extend({}, L.CRS.Simple, {
+          projection: L.Projection.LonLat,
+          transformation: new L.Transformation(mult, mult * offX, mult, mult * offY),
+        });
+        kit = { crs, bounds: L.latLngBounds([[-offY, -offX], [420000 - offY, 420000 - offX]]) };
+      }
+      const map = L.map(el, Object.assign({ crs: kit.crs, maxBounds: kit.bounds.pad(0.1), minZoom: 0, maxZoom: 6, zoomSnap: 1, attributionControl: false }, opts));
+      L.tileLayer(TILES, { minNativeZoom: 0, maxNativeZoom: 4, maxZoom: 6, bounds: kit.bounds, noWrap: true }).addTo(map);
+      return map;
+    }
+    const pinIcon = () => L.divIcon({ className: '', html: '<div class="qpin"></div>', iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -8] });
+    const fit = (map, pts) => {
+      if (pts.length === 1) map.setView(pts[0], 3);
+      else map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 4 });
+    };
+    // Pages without a map of their own load Leaflet the first time a pin is opened.
+    let leafletP = null;
+    const leaflet = () => leafletP || (leafletP = window.L ? Promise.resolve() : new Promise((res, rej) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = LEAFLET + '.css';
+      document.head.append(css);
+      const s = document.createElement('script');
+      s.src = LEAFLET + '.js';
+      s.onload = () => res();
+      s.onerror = () => { leafletP = null; css.remove(); s.remove(); rej(new Error('Leaflet')); };
+      document.head.append(s);
+    }));
+
+    // ---- where things are: the pin after a link to an NPC, monster or place opens a map ----
+    let where = [];
+    try { where = JSON.parse((document.getElementById('where') || {}).textContent || '[]') || []; } catch (e) { /* an older page */ }
+    if (where.length) {
+      let wbox = null, wmap = null, opener = null;
+      const shut = () => {
+        if (!wbox || wbox.hidden) return;
+        wbox.hidden = true;
+        if (wmap) { wmap.remove(); wmap = null; }
+        if (opener) opener.focus();
+      };
+      const box = () => {
+        if (wbox) return wbox;
+        wbox = document.createElement('div');
+        wbox.className = 'wherebox';
+        wbox.hidden = true;
+        wbox.innerHTML = '<div class="wb" role="dialog" aria-modal="true" aria-labelledby="wbT">' +
+          '<div class="wb-head"><div><b id="wbT"></b><small class="wb-sub"></small></div><button type="button" class="wb-x" aria-label="Close">×</button></div>' +
+          '<div class="wb-map"></div><p class="wb-foot"></p></div>';
+        document.body.append(wbox);
+        wbox.addEventListener('click', e => { if (e.target === wbox || e.target.closest('.wb-x')) shut(); });
+        window.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+        return wbox;
+      };
+      const wikiLink = t => {
+        const a = document.createElement('a');
+        a.href = 'https://dragonwilds.runescape.wiki/w/' + encodeURIComponent(t.replace(/ /g, '_'));
+        a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = t;
+        return a;
+      };
+      function show(p, from) {
+        opener = from;
+        const b = box();
+        b.querySelector('#wbT').textContent = p.t;
+        const n = p.m.length;
+        b.querySelector('.wb-sub').textContent = p.in ? 'In ' + p.in : n > 1 ? n + ' places' : '';
+        const foot = b.querySelector('.wb-foot');
+        foot.replaceChildren();
+        const how = p.game === 1 ? 'where the game\'s own map names it.' : p.game === 2 ? 'where it is in the game\'s files.' : 'where the wiki\'s map has it.';
+        if (p.in) foot.append('The wiki says ' + p.t + ' is in ' + p.in + '. The pin shows ' + p.in + ', ' + how + ' ');
+        else if (p.game) foot.append('The pin shows ' + how.charAt(0).toUpperCase() + how.slice(1) + ' ');
+        else foot.append('From the map on the wiki\'s ');
+        if (p.in || p.game) foot.append('More on the wiki: ', wikiLink(p.t), '.');
+        else foot.append(wikiLink(p.t), ' page.');
+        b.hidden = false;
+        b.querySelector('.wb-x').focus();
+        const el = b.querySelector('.wb-map');
+        el.replaceChildren();
+        leaflet().then(() => {
+          if (b.hidden) return;
+          if (wmap) wmap.remove();
+          wmap = newMap(el, {});
+          // A few pins are labelled on the map, so you can tell which is which at a glance.
+          const few = p.m.length <= 8;
+          const pts = p.m.map(m => {
+            const ll = L.latLng(m[1], m[0]);
+            const mk = L.marker(ll, { icon: pinIcon(), title: m[2] || p.in || p.t }).addTo(wmap);
+            const label = few && [m[2], m[3], p.in].find(s => s && s.length <= 40);
+            if (label) mk.bindTooltip(label, { permanent: true, direction: 'right', offset: [10, 0], className: 'wb-label' });
+            const pop = document.createElement('div');
+            const t = document.createElement('span');
+            t.className = 'pop-t';
+            t.textContent = m[2] || p.in || p.t;
+            pop.append(t);
+            if (m[3]) pop.append(m[3]);
+            mk.bindPopup(pop, { maxWidth: 260 });
+            return ll;
+          });
+          fit(wmap, pts);
+        }, () => { el.textContent = 'The map couldn\'t load. Check your connection and try again.'; });
+      }
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('button.where');
+        if (!btn) return;
+        const p = where[+btn.dataset.w];
+        if (p) show(p, btn);
+      });
+    }
+
+    // ---- the guide's own maps, built when scrolled to ----
     const maps = [...document.querySelectorAll('.qmap')];
     if (!maps.length || !window.L) return;
-    const TILES = 'https://joaopmsilva.github.io/dragonwilds-penguins/tiles/{z}/{x}_{y}.png';
-    const mult = 6144 / 420000 / 16, offX = 11075, offY = 117685;
-    const crs = L.extend({}, L.CRS.Simple, {
-      projection: L.Projection.LonLat,
-      transformation: new L.Transformation(mult, mult * offX, mult, mult * offY),
-    });
-    const bounds = L.latLngBounds([[-offY, -offX], [420000 - offY, 420000 - offX]]);
     function build(el) {
       if (el.dataset.ready || !el.offsetWidth) return;
       el.dataset.ready = '1';
       let data;
       try { data = JSON.parse(el.dataset.map); } catch (e) { return; }
-      const map = L.map(el, { crs, maxBounds: bounds.pad(0.1), minZoom: 0, maxZoom: 6, zoomSnap: 1, scrollWheelZoom: false, attributionControl: false });
-      L.tileLayer(TILES, { minNativeZoom: 0, maxNativeZoom: 4, maxZoom: 6, bounds, noWrap: true }).addTo(map);
+      const map = newMap(el, { scrollWheelZoom: false });
       const pts = [];
       data.markers.forEach(m => {
         const ll = L.latLng(m.y, m.x);
         pts.push(ll);
         const icon = m.icon
           ? L.icon({ iconUrl: '../' + m.icon, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14], className: 'qicon' })
-          : L.divIcon({ className: '', html: '<div class="qpin"></div>', iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -8] });
+          : pinIcon();
         const html = (m.t ? '<span class="pop-t">' + m.t + '</span>' : '') + (m.d || '');
         const mk = L.marker(ll, { icon, title: (m.t || '').replace(/<[^>]+>/g, '') }).addTo(map);
         if (html) mk.bindPopup(html, { maxWidth: 280 });
       });
-      if (pts.length === 1) map.setView(pts[0], 3);
-      else map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 4 });
+      fit(map, pts);
       el.addEventListener('click', () => map.scrollWheelZoom.enable(), { once: true });
     }
     if ('IntersectionObserver' in window) {

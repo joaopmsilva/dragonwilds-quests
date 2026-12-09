@@ -1,0 +1,51 @@
+{
+ "about": "Where the game puts its own place names on the world map (BP_RegionLabelActor, dataset 1.1.0.1 on RSDWArchive), plus places it has no label for, placed by what stands there (from). Game units, the same as the wiki's maps. Scorned Wilderness is left out: it is a map of its own.",
+ "places": [
+  { "name": "Lake", "x": 221017, "y": 39844 },
+  { "name": "Demon Gate", "x": 224777, "y": 33727 },
+  { "name": "Crypt", "x": 215689, "y": 46771 },
+  { "name": "Rathin's Rest", "x": 74760, "y": 52759 },
+  { "name": "Bramblemead Valley", "x": 60393, "y": 167569 },
+  { "name": "Whispering Swamp", "x": 64436, "y": 140755 },
+  { "name": "Alcarrid Oasis", "x": 249611, "y": 144464 },
+  { "name": "Dunes of Uzzer", "x": 336838, "y": 90187 },
+  { "name": "Manafem Plains", "x": 224660, "y": 193409 },
+  { "name": "The Burning Spire", "x": 342307, "y": 215626 },
+  { "name": "Bloodblight Swamp", "x": 126154, "y": 141114 },
+  { "name": "Fractured Plains", "x": 81516, "y": 105089 },
+  { "name": "Stormtouched Highlands", "x": 36945, "y": 92853 },
+  { "name": "Dragon's Run", "x": 94094, "y": -55692 },
+  { "name": "Witchwillow Range", "x": 80285, "y": -24247 },
+  { "name": "Hope's Fall", "x": 125881, "y": -59862 },
+  { "name": "Bleakfields Valley", "x": 127111, "y": -15360 },
+  { "name": "Lake of Lost Souls", "x": 160676, "y": -44481 },
+  { "name": "Coalridge Pass", "x": 212971, "y": -62802 },
+  { "name": "Silverthorn Keep", "x": 218508, "y": -31356 },
+  { "name": "Emberwood", "x": 44943, "y": -47284 },
+  { "name": "Approach", "x": 215227, "y": 18067 },
+  { "name": "Library", "x": 203400, "y": 38917 },
+  { "name": "Menagerie", "x": 191779, "y": 60245 },
+  { "name": "Cathedral", "x": 213653, "y": 55145 },
+  { "name": "Courtyard", "x": 219783, "y": 34500 },
+  { "name": "Garrison", "x": 236281, "y": 25792 },
+  { "name": "Pastures", "x": 256332, "y": 33123 },
+  { "name": "Grand Hall", "x": 238221, "y": 48546 },
+  { "name": "Nexus", "x": 230287, "y": 55392 },
+  { "name": "Bastion", "x": 232654, "y": 69132 },
+  { "name": "Temple Woods", "x": 19582, "y": 181310 },
+  { "name": "Southern Disgleiried", "x": 21810, "y": 123459 },
+  { "name": "Northern Disgleiried", "x": 7790, "y": 93059 },
+  {
+   "name": "Fynedfa",
+   "x": 5000,
+   "y": 97000,
+   "from": "the elves and torches of the settlement (BP_NPC_Elven*, BP_Torch_*_Elven_LU)"
+  },
+  {
+   "name": "Bramblemead Village",
+   "x": 48500,
+   "y": 177605,
+   "from": "BP_NPC_WiseOldMan_Village"
+  }
+ ]
+}

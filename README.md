@@ -18,6 +18,7 @@
 - 💾 **Backup and restore**: download your progress as a small file and restore it after clearing your browser, or on another device
 - 🔎 **Search and filters** by type and region
 - 📍 **Interactive maps** of quest locations, on the game's world map
+- 🧭 **See where anyone or anything is**: a pin after the name of an NPC, monster, resource or place opens a map of where it is, so you don't have to look it up on the wiki
 - 📱 Works on phones, light and dark mode
 
 ## Where the guides come from
@@ -39,6 +40,8 @@ It also rebuilds on its own: every hour, [a GitHub Action](.github/workflows/upd
 Each guide keeps its address when the wiki renames the article: `slugs.json` pins each wiki page id to its folder. When a folder does have to change, list the old name in `MOVED` in `tools/build.mjs`. The old address then redirects, and the site moves any ticks saved under it.
 
 When the wiki has an article for a quest but no walkthrough yet, `tools/from-game/<slug>.html` can fill in: an overview, map and walkthrough read from the game's files, written in the wiki's own markup. The build adds it only while the article has no Walkthrough section, labels it on the page, and warns when it can go. True Devotee has one, from [RSDWArchive](https://github.com/RSDWArchive/RSDWArchive).
+
+The pins after names come from the page each name links to: the map on its wiki page; failing that, where the game's own map writes the place's name (`tools/places.json`, from the game's files, plus a few places it has no label for); failing that, the place its infobox says it's in, when that place is on the map. `tools/where.json` keeps what each page had, with the page's revision, so a rebuild reads only the pages that changed.
 
 The maps use the world-map tiles from the [penguin map](https://github.com/joaopmsilva/dragonwilds-penguins).
 
