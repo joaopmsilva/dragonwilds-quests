@@ -258,7 +258,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Saradomin's Grace",
-  "revid": 82667,
+  "revid": 82788,
   "stub": false,
   "requires": [
    "first-steps"
@@ -591,7 +591,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "True Devotee",
-  "revid": 82634,
+  "revid": 82907,
   "stub": false,
   "requires": []
  },
@@ -683,7 +683,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Roving Elves",
-  "revid": 82694,
+  "revid": 82946,
   "stub": false,
   "requires": [
    "first-steps"
