@@ -243,7 +243,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Know It In Your Bones",
-  "revid": 82533,
+  "revid": 83485,
   "stub": false,
   "requires": []
  },
@@ -258,7 +258,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Saradomin's Grace",
-  "revid": 82788,
+  "revid": 83542,
   "stub": false,
   "requires": [
    "first-steps"
@@ -528,7 +528,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Restoring Balance",
-  "revid": 83021,
+  "revid": 83507,
   "stub": false,
   "requires": [
    "first-steps",
@@ -591,9 +591,11 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "True Devotee",
-  "revid": 82907,
+  "revid": 83548,
   "stub": false,
-  "requires": []
+  "requires": [
+   "withering-heights"
+  ]
  },
  {
   "slug": "contact",
@@ -683,7 +685,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Roving Elves",
-  "revid": 82946,
+  "revid": 83402,
   "stub": false,
   "requires": [
    "first-steps"
