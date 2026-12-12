@@ -258,7 +258,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Saradomin's Grace",
-  "revid": 83542,
+  "revid": 83854,
   "stub": false,
   "requires": [
    "first-steps"
@@ -386,7 +386,7 @@
   "released": "2026-07-29",
   "updated": null,
   "wiki": "The Great Body Robbery",
-  "revid": 77878,
+  "revid": 84084,
   "stub": false,
   "requires": []
  },
@@ -528,7 +528,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Restoring Balance",
-  "revid": 83507,
+  "revid": 84065,
   "stub": false,
   "requires": [
    "first-steps",
@@ -591,7 +591,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "True Devotee",
-  "revid": 83548,
+  "revid": 84064,
   "stub": false,
   "requires": [
    "withering-heights"
@@ -685,7 +685,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Roving Elves",
-  "revid": 83402,
+  "revid": 84080,
   "stub": false,
   "requires": [
    "first-steps"
