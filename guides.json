@@ -145,7 +145,7 @@
   "released": "2026-09-15",
   "updated": null,
   "wiki": "Regicide",
-  "revid": 82550,
+  "revid": 84910,
   "stub": false,
   "requires": [
    "icthlarins-little-helper"
@@ -243,7 +243,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Know It In Your Bones",
-  "revid": 83485,
+  "revid": 84784,
   "stub": false,
   "requires": []
  },
@@ -258,7 +258,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Saradomin's Grace",
-  "revid": 84323,
+  "revid": 84935,
   "stub": false,
   "requires": [
    "first-steps"
@@ -528,7 +528,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Restoring Balance",
-  "revid": 84528,
+  "revid": 85064,
   "stub": false,
   "requires": [
    "first-steps",
@@ -670,7 +670,7 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "A Reel Downer",
-  "revid": 81432,
+  "revid": 84985,
   "stub": true,
   "requires": []
  },
@@ -685,7 +685,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Roving Elves",
-  "revid": 84286,
+  "revid": 84998,
   "stub": false,
   "requires": [
    "first-steps"
@@ -702,7 +702,7 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "The Rug Pull",
-  "revid": 81696,
+  "revid": 84961,
   "stub": true,
   "requires": [
    "x-marks-the-spot",
@@ -720,7 +720,7 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "Penguin Hunting",
-  "revid": 82006,
+  "revid": 84880,
   "stub": false,
   "requires": []
  },
@@ -789,7 +789,7 @@
   "released": null,
   "updated": null,
   "wiki": "Scarecrow Scavenging",
-  "revid": 81883,
+  "revid": 84716,
   "stub": false,
   "requires": []
  },
