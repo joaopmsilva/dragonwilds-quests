@@ -128,7 +128,7 @@
   "released": "2026-06-23",
   "updated": null,
   "wiki": "Icthlarin's Little Helper",
-  "revid": 82548,
+  "revid": 85807,
   "stub": false,
   "requires": [
    "black-knights-fortress"
@@ -145,7 +145,7 @@
   "released": "2026-09-15",
   "updated": null,
   "wiki": "Regicide",
-  "revid": 84910,
+  "revid": 85788,
   "stub": false,
   "requires": [
    "icthlarins-little-helper"
@@ -243,7 +243,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Know It In Your Bones",
-  "revid": 84784,
+  "revid": 85502,
   "stub": false,
   "requires": []
  },
@@ -258,7 +258,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Saradomin's Grace",
-  "revid": 84935,
+  "revid": 85666,
   "stub": false,
   "requires": [
    "first-steps"
@@ -324,7 +324,7 @@
   "released": "2026-04-21",
   "updated": null,
   "wiki": "Cook's Assistant",
-  "revid": 80539,
+  "revid": 85802,
   "stub": false,
   "requires": []
  },
@@ -463,7 +463,7 @@
   "released": "2026-01-15",
   "updated": null,
   "wiki": "Things That Go Boom In The Night",
-  "revid": 76031,
+  "revid": 85821,
   "stub": false,
   "requires": [
    "the-wild-hunt"
@@ -483,7 +483,7 @@
    "note": "New letter routes in Dowdun Reach and Umbral Sands"
   },
   "wiki": "Letters for the Dead",
-  "revid": 81681,
+  "revid": 85332,
   "stub": false,
   "requires": []
  },
@@ -528,7 +528,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Restoring Balance",
-  "revid": 85064,
+  "revid": 85782,
   "stub": false,
   "requires": [
    "first-steps",
@@ -591,10 +591,11 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "True Devotee",
-  "revid": 84064,
+  "revid": 85393,
   "stub": false,
   "requires": [
-   "withering-heights"
+   "withering-heights",
+   "wanted"
   ]
  },
  {
@@ -685,7 +686,7 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "Roving Elves",
-  "revid": 84998,
+  "revid": 85827,
   "stub": false,
   "requires": [
    "first-steps"
@@ -702,7 +703,7 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "The Rug Pull",
-  "revid": 84961,
+  "revid": 85702,
   "stub": true,
   "requires": [
    "x-marks-the-spot",
@@ -720,7 +721,7 @@
   "released": "2026-11-10",
   "updated": null,
   "wiki": "Penguin Hunting",
-  "revid": 84880,
+  "revid": 85609,
   "stub": false,
   "requires": []
  },
@@ -802,7 +803,7 @@
   "released": null,
   "updated": null,
   "wiki": "Fight Cave",
-  "revid": 81931,
+  "revid": 85813,
   "stub": false,
   "requires": []
  },
@@ -815,7 +816,7 @@
   "released": null,
   "updated": null,
   "wiki": "Nightmare Crucible",
-  "revid": 76572,
+  "revid": 85816,
   "stub": true,
   "requires": []
  }
