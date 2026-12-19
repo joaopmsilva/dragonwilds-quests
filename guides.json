@@ -591,11 +591,12 @@
   "released": "2026-12-08",
   "updated": null,
   "wiki": "True Devotee",
-  "revid": 85393,
+  "revid": 86880,
   "stub": false,
   "requires": [
    "withering-heights",
-   "wanted"
+   "wanted",
+   "biohazard"
   ]
  },
  {
